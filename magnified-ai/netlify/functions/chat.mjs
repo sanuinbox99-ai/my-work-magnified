@@ -1,7 +1,7 @@
 // MAGNIFIED AI chat backend. Runs on Netlify; the API key stays in Netlify's environment variables.
 // Env vars: PROVIDER ("gemini" or "groq", default gemini), GEMINI_API_KEY or GROQ_API_KEY, optional MODEL.
 const PROVIDERS = {
-  gemini: { url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", key: "GEMINI_API_KEY", model: "gemini-2.5-flash" },
+  gemini: { url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", key: "GEMINI_API_KEY", model: "gemini-3.5-flash-lite" },
   groq: { url: "https://api.groq.com/openai/v1/chat/completions", key: "GROQ_API_KEY", model: "openai/gpt-oss-120b" }
 };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
