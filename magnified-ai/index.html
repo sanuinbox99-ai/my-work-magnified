@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MAGNIFIED AI</title>
+<meta name="claude:search" content="MAGNIFIED AI is a dark, minimal AI assistant interface with chat, image generation, voice and web research modes, plus conversation history. It is a front-end that needs a backend to answer. Similar in layout to ChatGPT. Part of the larger MAGNIFIED site.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;500;700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#05060c;--panel:#0b0e1a;--panel2:#10142a;--line:#1f2440;--tx:#e8eaf6;--mu:#8a90b4;--blue:#4f8bff;--vio:#8b5cf6;--err:#ff7a8a;--ok:#5ee0b0;
+--disp:"Sora",system-ui,sans-serif;--body:"Instrument Sans",system-ui,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.55 var(--body);overflow:hidden}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#0d1230,transparent 60%),var(--bg)}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.28;animation:drift 22s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:var(--blue)}
+.bg i:nth-child(2){width:40vmax;height:40vmax;right:-14vmax;top:20vh;background:var(--vio);animation-duration:28s}
+.bg i:nth-child(3){width:30vmax;height:30vmax;left:30vw;bottom:-18vmax;background:#1b2a7a;animation-duration:34s}
+@keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.12)}}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:272px 1fr;height:100%}
+aside{display:flex;flex-direction:column;background:rgba(8,10,20,.82);backdrop-filter:blur(14px);border-right:1px solid var(--line);padding:16px 12px;min-height:0}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;font-family:var(--disp);font-weight:700;letter-spacing:.06em}
+.brand small{display:block;font-weight:300;color:var(--mu);letter-spacing:.14em;font-size:11px}
+.logo{width:30px;height:30px;flex:none}
+.sec{display:flex;gap:6px;margin:0 4px 12px}
+.sec button{flex:1;padding:7px 6px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--mu)}
+.sec button.on{color:var(--tx);border-color:#35407a;background:linear-gradient(135deg,#17205a,#2a1a5e)}
+.sec button:disabled{opacity:.45;cursor:not-allowed}
+.newc{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);margin-bottom:10px}
+.newc:hover{border-color:#35407a}
+.hist{flex:1;overflow:auto;min-height:0}
+.hist h4{margin:10px 8px 6px;font-size:12px;font-weight:500;color:var(--mu)}
+.hi{display:flex;align-items:center;width:100%;border-radius:8px;padding:0 4px 0 10px}
+.hi:hover,.hi.on{background:var(--panel2)}
+.hi button.t{flex:1;text-align:left;padding:8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.hi button.d{opacity:0;color:var(--mu);padding:6px}
+.hi:hover button.d,.hi button.d:focus-visible{opacity:1}
+.empty{color:var(--mu);font-size:13px;padding:8px 10px}
+.about-btn{margin-top:8px;padding:9px 12px;border-radius:8px;color:var(--mu);text-align:left;font-size:13px}
+.about-btn:hover{color:var(--tx);background:var(--panel2)}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid rgba(31,36,64,.6)}
+.menu{display:none;padding:6px}
+.modes{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(11,14,26,.7);margin:0 auto;overflow-x:auto;max-width:100%}
+.modes button{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:9px;color:var(--mu);white-space:nowrap;font-size:14px}
+.modes button.on{color:#fff;background:linear-gradient(135deg,#243a9e,#5a35b8)}
+.modes button:not(.on):hover{color:var(--tx)}
+.stage{flex:1;overflow:auto;min-height:0;display:flex;flex-direction:column}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 18px}
+.hero{margin:auto;padding:24px 0;text-align:center}
+h1{font:700 clamp(28px,5vw,44px)/1.15 var(--disp);margin:18px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--mu);font-size:17px;margin:0 0 30px}
+.orbmark{width:64px;height:64px;margin:0 auto;border-radius:50%;background:conic-gradient(from 0deg,var(--blue),var(--vio),var(--blue));display:grid;place-items:center;animation:spin 14s linear infinite}
+.orbmark::after{content:"";width:52px;height:52px;border-radius:50%;background:var(--bg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.comp{display:flex;align-items:flex-end;gap:8px;text-align:left;background:rgba(14,18,38,.85);border:1px solid #2a3160;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 10px 40px rgba(60,70,200,.12)}
+.comp:focus-within{border-color:var(--blue)}
+.comp textarea{flex:1;resize:none;background:none;border:0;outline:0;max-height:180px;min-height:44px;padding:10px 0;line-height:1.5}
+.comp textarea::placeholder{color:#656b91}
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--mu);flex:none}
+.ib:hover{color:var(--tx);background:var(--panel2)}
+.ib.rec{color:#fff;background:#c62d55;animation:pulse 1.2s infinite}
+.send{background:linear-gradient(135deg,var(--blue),var(--vio));color:#fff}
+.send:hover{filter:brightness(1.15);background:linear-gradient(135deg,var(--blue),var(--vio));color:#fff}
+.send:disabled{opacity:.35;cursor:not-allowed}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(198,45,85,.18)}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.chip{padding:8px 14px;border:1px solid var(--line);border-radius:99px;color:var(--mu);font-size:13px}
+.chip:hover{color:var(--tx);border-color:#35407a}
+.chip.on{color:#fff;border-color:var(--vio);background:rgba(139,92,246,.18)}
+.msgs{padding:22px 0 10px}
+.m{display:flex;gap:12px;margin:0 0 22px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.av{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--panel2);border:1px solid var(--line)}
+.m.ai .av{background:conic-gradient(var(--blue),var(--vio),var(--blue));border:0}
+.mb{min-width:0;flex:1}
+.m.user .mb{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;flex:0 1 auto;margin-left:auto;max-width:85%}
+.m.user{flex-direction:row-reverse}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.m.err .txt{color:var(--err)}
+.acts{display:flex;gap:4px;margin-top:6px}
+.acts button{font-size:12px;color:var(--mu);padding:3px 8px;border-radius:6px}
+.acts button:hover{background:var(--panel2);color:var(--tx)}
+.dots{display:inline-flex;gap:5px;padding:8px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--blue);animation:b 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{40%{transform:translateY(-5px);opacity:.5}}
+.dock{padding:8px 0 4px;background:linear-gradient(transparent,var(--bg) 40%)}
+.panel{padding:28px 0 20px}
+.panel h2{font:700 24px var(--disp);margin:0 0 6px}
+.panel p.l{color:var(--mu);margin:0 0 20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.note{border:1px dashed #3b4378;background:rgba(79,139,255,.06);border-radius:12px;padding:12px 14px;color:#b6bde6;font-size:14px;margin:16px 0}
+.note.bad{border-color:rgba(255,122,138,.5);background:rgba(255,122,138,.07);color:var(--err)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}
+.ph{aspect-ratio:1;border:1px solid var(--line);border-radius:12px;background:linear-gradient(135deg,#0e1228,#151033);display:grid;place-items:center;color:#4b5280;font-size:12px}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.vo{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 0}
+.big{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#7aa5ff,#5a35b8 70%);box-shadow:0 0 60px rgba(100,80,240,.45)}
+.big.rec{animation:pulse 1.2s infinite,breathe 2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.07)}}
+.tr{min-height:70px;width:100%;margin:24px 0 10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(11,14,26,.7);text-align:left}
+.src{display:grid;gap:10px}
+.srcc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(11,14,26,.7)}
+.srcc a{color:#8fb0ff}
+.skel{height:56px;border:1px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:#4b5280;font-size:13px}
+footer{padding:10px 18px;text-align:center;font-size:12px;color:#5d6390}
+footer b{font-weight:500;color:#7f86b3}
+dialog{background:var(--panel);color:var(--tx);border:1px solid #2a3160;border-radius:18px;max-width:440px;width:calc(100% - 32px);padding:26px}
+dialog::backdrop{background:rgba(2,3,8,.7);backdrop-filter:blur(4px)}
+dialog h3{font:700 22px var(--disp);margin:0 0 10px}
+.btn{padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
+.btn:hover{border-color:#35407a}
+.btn.pri{border:0;background:linear-gradient(135deg,var(--blue),var(--vio));color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.scrim{display:none}
+@media(max-width:820px){
+.app{grid-template-columns:1fr}
+aside{position:fixed;z-index:20;left:0;top:0;bottom:0;width:284px;padding-top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-102%);transition:transform .25s}
+.nav-open aside{transform:none}
+.nav-open .scrim{display:block;position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.55)}
+.menu{display:block}
+.top{padding:10px 12px;gap:6px}
+.modes button{padding:8px 10px;font-size:13px}
+.modes button span{display:none}
+.modes button.on span{display:inline}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="app" id="app">
+  <aside id="side"></aside>
+  <div class="scrim" id="scrim"></div>
+  <main>
+    <div class="top">
+      <button class="menu ib" id="menu" aria-label="Open menu"></button>
+      <nav class="modes" id="modes" aria-label="Assistant modes"></nav>
+    </div>
+    <div class="stage" id="stage"></div>
+    <footer>MAGNIFIED AI &middot; <b>Created by Piyush Nayak</b></footer>
+  </main>
+</div>
+<dialog id="about">
+  <h3>About MAGNIFIED</h3>
+  <p>MAGNIFIED is a growing site. MAGNIFIED AI, the assistant you’re using, is its first section. Entertainment and Education will follow.</p>
+  <p>Created by <strong>Piyush Nayak</strong>.</p>
+  <p style="color:var(--mu);font-size:13px">This build is the front end only. Replies, images and web research start working once a backend is connected.</p>
+  <form method="dialog" style="text-align:right"><button class="btn pri">Close</button></form>
+</dialog>
+
+<script>
+/* ===== config: the only place to connect a backend =====
+   Point baseUrl at YOUR server. The server holds the model API keys and
+   exposes: POST /chat {messages}->{reply} · POST /image {prompt,style,ratio}->{images:[url]}
+   POST /search {query}->{answer,sources:[{title,url,snippet}]}
+   Never put an API key in this file. */
+const CONFIG = { baseUrl: location.origin };
+
+/* ===== api layer ===== */
+class NotConnected extends Error {}
+const api = {
+  async post(path, body) {
+    if (!CONFIG.baseUrl) throw new NotConnected("No backend is connected yet. Set CONFIG.baseUrl to your server to enable this feature.");
+    const r = await fetch(CONFIG.baseUrl + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error("The server returned an error (" + r.status + "). Try again.");
+    return r.json();
+  },
+  chat: (messages) => api.post("/chat", { messages }),
+  image: (p) => api.post("/image", p),
+  search: (query) => api.post("/search", { query })
+};
+
+/* ===== helpers ===== */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ICONS = {
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
+  mic: '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  send: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>'
+};
+const ic = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+const LOGO = '<svg class="logo" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4f8bff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><circle cx="14" cy="14" r="9" stroke="url(#g)" stroke-width="2.5"/><path d="m21 21 7 7" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/><path d="M10 17l4-7 4 7M11.5 15h5" stroke="#e8eaf6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ===== state + storage ===== */
+const store = {
+  load() { try { return JSON.parse(localStorage.getItem("magnified:convs") || "[]"); } catch (e) { return []; } },
+  save(v) { try { localStorage.setItem("magnified:convs", JSON.stringify(v)); } catch (e) { /* storage may be unavailable */ } }
+};
+const S = { section: "assistant", mode: "chat", convs: store.load(), active: null, busy: false, imgErr: "", imgBusy: false, srch: null, srchBusy: false, voiceText: "", rec: null };
+const cur = () => S.convs.find((c) => c.id === S.active);
+
+/* ===== shared shell: branding + section navigation (independent of any section) ===== */
+const SECTIONS = [
+  { id: "assistant", name: "AI Assistant", ready: true },
+  { id: "entertainment", name: "Entertainment", ready: false },
+  { id: "education", name: "Education", ready: false }
+];
+function renderSide() {
+  const groups = [["Today", 0], ["Earlier", 1]];
+  const day = new Date().toDateString();
+  const sorted = [...S.convs].sort((a, b) => b.ts - a.ts);
+  const part = (i) => sorted.filter((c) => (new Date(c.ts).toDateString() === day) === (i === 0));
+  const item = (c) => `<div class="hi ${c.id === S.active ? "on" : ""}"><button class="t" data-open="${c.id}">${esc(c.title)}</button><button class="d" data-del="${c.id}" aria-label="Delete conversation">${ic("trash", 16)}</button></div>`;
+  $("#side").innerHTML = `
+    <div class="brand">${LOGO}<div>MAGNIFIED<small>AI</small></div></div>
+    <div class="sec">${SECTIONS.map((s) => `<button class="${s.id === S.section ? "on" : ""}" ${s.ready ? "" : "disabled title='Coming soon'"} data-sec="${s.id}">${s.name}${s.ready ? "" : " (soon)"}</button>`).join("")}</div>
+    <button class="newc" id="newc">${ic("plus", 18)} New chat</button>
+    <div class="hist" aria-label="Conversation history">
+      ${S.convs.length ? groups.map(([l, i]) => part(i).length ? `<h4>${l}</h4>${part(i).map(item).join("")}` : "").join("") : '<div class="empty">Your conversations will appear here.</div>'}
+    </div>
+    <button class="about-btn" id="aboutb">About MAGNIFIED</button>`;
+}
+
+/* ===== reusable components ===== */
+function Composer(id, placeholder) {
+  return `<div class="comp"><textarea id="${id}" rows="1" placeholder="${placeholder}" aria-label="${placeholder}"></textarea>
+    <button class="ib" data-mic="${id}" aria-label="Dictate with microphone">${ic("mic")}</button>
+    <button class="ib send" data-send="${id}" aria-label="Send" disabled>${ic("send")}</button></div>`;
+}
+function wireComposer(id, onSend) {
+  const ta = $("#" + id), sb = $(`[data-send="${id}"]`);
+  const sync = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 180) + "px"; sb.disabled = !ta.value.trim() || S.busy; };
+  const go = () => { const v = ta.value.trim(); if (!v || S.busy) return; ta.value = ""; sync(); onSend(v); };
+  ta.addEventListener("input", sync);
+  ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(); } });
+  sb.addEventListener("click", go);
+  $(`[data-mic="${id}"]`).addEventListener("click", (e) => toggleDictation(e.currentTarget, ta, sync));
+  return ta;
+}
+function Note(text, bad) { return `<div class="note ${bad ? "bad" : ""}" role="${bad ? "alert" : "status"}">${esc(text)}</div>`; }
+
+/* ===== voice input (browser speech recognition, no backend needed) ===== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function listen({ onText, onEnd, onError }) {
+  if (!SR) { onError("Voice input isn’t supported in this browser. Try Chrome, Edge or Safari."); return null; }
+  const r = new SR(); r.interimResults = true; r.continuous = true; r.lang = navigator.language || "en-US";
+  let base = "";
+  r.onresult = (e) => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; onText(base + t); };
+  r.onerror = (e) => onError(e.error === "not-allowed" ? "Microphone access was blocked. Allow it in your browser settings and try again." : "Voice input stopped (" + e.error + ").");
+  r.onend = onEnd;
+  try { r.start(); } catch (e) { onError("Couldn’t start the microphone."); return null; }
+  return r;
+}
+function toggleDictation(btn, ta, sync) {
+  if (S.rec) { S.rec.stop(); return; }
+  btn.classList.add("rec");
+  const base = ta.value ? ta.value + " " : "";
+  S.rec = listen({
+    onText: (t) => { ta.value = base + t; sync(); },
+    onEnd: () => { S.rec = null; btn.classList.remove("rec"); },
+    onError: (m) => { S.rec = null; btn.classList.remove("rec"); toast(m); }
+  });
+  if (!S.rec) btn.classList.remove("rec");
+}
+function toast(m) { const s = $("#stage"); const n = document.createElement("div"); n.className = "wrap"; n.innerHTML = Note(m, true); s.prepend(n); setTimeout(() => n.remove(), 6000); }
+
+/* ===== section: AI Assistant ===== */
+const MODES = [["chat", "AI Chat", "chat"], ["image", "Image Generation", "image"], ["voice", "Voice Assistant", "mic"], ["search", "Web Search", "globe"]];
+function renderModes() {
+  $("#modes").innerHTML = MODES.map(([id, l, i]) => `<button class="${S.mode === id ? "on" : ""}" data-mode="${id}" aria-pressed="${S.mode === id}">${ic(i, 18)}<span>${l}</span></button>`).join("");
+}
+const SUGGEST = ["Explain quantum computing simply", "Draft a polite follow-up email", "Plan a 3-day study schedule", "Give me ideas for a side project"];
+
+function viewChat() {
+  const c = cur();
+  if (!c || !c.msgs.length) {
+    $("#stage").innerHTML = `<div class="wrap hero">
+      <div class="orbmark" aria-hidden="true"></div>
+      <h1>What can I help you with?</h1><p class="sub">Ask anything. Explore everything.</p>
+      ${Composer("cin", "Message MAGNIFIED AI")}
+      <div class="chips">${SUGGEST.map((s) => `<button class="chip" data-sg="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`;
+    wireComposer("cin", sendChat).focus();
+    return;
+  }
+  $("#stage").innerHTML = `<div class="wrap msgs" id="msgs">${c.msgs.map(msgHTML).join("")}${S.busy ? thinkingHTML() : ""}</div>
+    <div class="wrap dock">${Composer("cin", "Message MAGNIFIED AI")}</div>`;
+  wireComposer("cin", sendChat).focus();
+  const st = $("#stage"); st.scrollTop = st.scrollHeight;
+}
+const msgHTML = (m, i) => `<div class="m ${m.role === "user" ? "user" : "ai"} ${m.err ? "err" : ""}"><div class="av">${m.role === "user" ? "You" : ""}</div><div class="mb"><div class="txt">${esc(m.text)}</div>
+  ${m.role === "ai" ? `<div class="acts">${m.err ? '<button data-retry="1">Retry</button>' : '<button data-copy="' + i + '">Copy</button>'}</div>` : ""}</div></div>`;
+const thinkingHTML = () => `<div class="m ai" aria-live="polite"><div class="av"></div><div class="mb"><span class="dots" aria-label="MAGNIFIED AI is thinking"><i></i><i></i><i></i></span></div></div>`;
+
+async function sendChat(text) {
+  let c = cur();
+  if (!c) { c = { id: "c" + Date.now(), title: text.slice(0, 40), ts: Date.now(), msgs: [] }; S.convs.push(c); S.active = c.id; }
+  c.msgs = c.msgs.filter((m) => !m.err);
+  c.msgs.push({ role: "user", text }); c.ts = Date.now();
+  await runChat(c);
+}
+async function runChat(c) {
+  S.busy = true; store.save(S.convs); renderSide(); viewChat();
+  try {
+    const data = await api.chat(c.msgs.map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })));
+    if (!data || typeof data.reply !== "string") throw new Error("The server sent a reply in an unexpected format.");
+    c.msgs.push({ role: "ai", text: data.reply });
+  } catch (e) {
+    c.msgs.push({ role: "ai", err: true, text: e instanceof NotConnected ? e.message : (e.message === "Failed to fetch" ? "Couldn’t reach the server. Check your connection and try again." : e.message) });
+  }
+  S.busy = false; store.save(S.convs); if (S.mode === "chat") viewChat();
+}
+
+function viewImage() {
+  $("#stage").innerHTML = `<div class="wrap panel"><h2>Image generation</h2><p class="l">Describe an image and choose a style and shape.</p>
+    ${Composer("iin", "A glass observatory above the clouds at dawn")}
+    <div class="row" id="styles">${["Photoreal", "Illustration", "3D render", "Anime"].map((s, i) => `<button class="chip ${i === 0 ? "on" : ""}" data-style="${s}">${s}</button>`).join("")}</div>
+    <div class="row" id="ratios">${["1:1", "16:9", "9:16"].map((s, i) => `<button class="chip ${i === 0 ? "on" : ""}" data-ratio="${s}">${s}</button>`).join("")}</div>
+    ${S.imgBusy ? '<span class="dots"><i></i><i></i><i></i></span>' : ""}
+    ${S.imgErr ? Note(S.imgErr, true) : ""}
+    <div class="grid" id="gal">${S.imgs && S.imgs.length ? S.imgs.map((u) => `<div class="ph"><img alt="Generated image" src="${esc(u)}"></div>`).join("") : '<div class="ph">Images appear here</div><div class="ph"></div><div class="ph"></div>'}</div></div>`;
+  wireComposer("iin", async (p) => {
+    const style = $("[data-style].on").dataset.style, ratio = $("[data-ratio].on").dataset.ratio;
+    S.imgBusy = true; S.imgErr = ""; S.busy = true; viewImage();
+    try { const d = await api.image({ prompt: p, style, ratio }); S.imgs = d.images || []; if (!S.imgs.length) throw new Error("The server returned no images."); }
+    catch (e) { S.imgErr = e.message; }
+    S.imgBusy = false; S.busy = false; if (S.mode === "image") viewImage();
+  });
+}
+
+function viewVoice() {
+  const on = !!S.rec;
+  $("#stage").innerHTML = `<div class="wrap vo"><h2 style="font:700 24px var(--disp);margin:0 0 6px">Voice assistant</h2>
+    <p class="sub" style="margin-bottom:26px">Tap the orb and speak. Your words are transcribed in your browser.</p>
+    <button class="big ${on ? "rec" : ""}" id="orb" aria-label="${on ? "Stop listening" : "Start listening"}">${ic(on ? "stop" : "mic", 44)}</button>
+    <div class="tr" aria-live="polite">${S.voiceText ? esc(S.voiceText) : '<span style="color:var(--mu)">' + (on ? "Listening…" : "Your transcript will appear here.") + "</span>"}</div>
+    <div class="row"><button class="btn pri" id="vsend" ${S.voiceText ? "" : "disabled"}>Send to chat</button><button class="btn" id="vclr">Clear</button></div>
+    ${Note("Spoken replies need a text-to-speech backend, which isn’t connected. Voice input and transcription work now.")}</div>`;
+  $("#orb").onclick = () => {
+    if (S.rec) { S.rec.stop(); return; }
+    S.rec = listen({ onText: (t) => { S.voiceText = t; if (S.mode === "voice") { $(".tr").textContent = t; $("#vsend").disabled = false; } },
+      onEnd: () => { S.rec = null; if (S.mode === "voice") viewVoice(); },
+      onError: (m) => { S.rec = null; if (S.mode === "voice") { viewVoice(); toast(m); } } });
+    if (S.rec) viewVoice();
+  };
+  $("#vclr").onclick = () => { S.voiceText = ""; viewVoice(); };
+  $("#vsend").onclick = () => { const t = S.voiceText; S.voiceText = ""; setMode("chat"); sendChat(t); };
+}
+
+function viewSearch() {
+  const r = S.srch;
+  $("#stage").innerHTML = `<div class="wrap panel"><h2>Web research</h2><p class="l">Ask a question and get an answer with the sources behind it.</p>
+    ${Composer("sin", "What do you want to research?")}
+    ${S.srchBusy ? '<div style="margin-top:18px"><span class="dots"><i></i><i></i><i></i></span></div>' : ""}
+    ${r && r.err ? Note(r.err, true) : ""}
+    ${r && r.answer ? `<div class="srcc" style="margin-top:18px"><div class="txt">${esc(r.answer)}</div></div>` : ""}
+    <h3 style="font:500 15px var(--disp);margin:24px 0 10px">Sources</h3>
+    <div class="src">${r && r.sources && r.sources.length ? r.sources.map((s, i) => `<div class="srcc"><strong>[${i + 1}]</strong> <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title || s.url)}</a><div style="color:var(--mu);font-size:13px">${esc(s.snippet || "")}</div></div>`).join("") : '<div class="skel">Source references will appear here</div><div class="skel">Each answer links to the pages it used</div>'}</div></div>`;
+  wireComposer("sin", async (q) => {
+    S.srchBusy = true; S.srch = null; S.busy = true; viewSearch();
+    try { const d = await api.search(q); if (!d || typeof d.answer !== "string") throw new Error("The server sent a reply in an unexpected format."); S.srch = d; }
+    catch (e) { S.srch = { err: e.message }; }
+    S.srchBusy = false; S.busy = false; if (S.mode === "search") viewSearch();
+  });
+}
+
+const VIEWS = { chat: viewChat, image: viewImage, voice: viewVoice, search: viewSearch };
+function setMode(m) { if (S.rec && m !== "voice") S.rec.stop(); S.mode = m; renderModes(); VIEWS[m](); }
+function newChat() { S.active = null; S.busy = false; renderSide(); setMode("chat"); closeNav(); }
+
+/* ===== events ===== */
+function closeNav() { $("#app").classList.remove("nav-open"); }
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button, .scrim"); if (!t) return;
+  const d = t.dataset || {};
+  if (d.mode) setMode(d.mode);
+  else if (d.open) { S.active = d.open; renderSide(); setMode("chat"); closeNav(); }
+  else if (d.del) { S.convs = S.convs.filter((c) => c.id !== d.del); if (S.active === d.del) S.active = null; store.save(S.convs); renderSide(); if (S.mode === "chat") viewChat(); }
+  else if (d.sg) { sendChat(d.sg); }
+  else if (d.style) { $$("[data-style]").forEach((b) => b.classList.toggle("on", b === t)); }
+  else if (d.ratio) { $$("[data-ratio]").forEach((b) => b.classList.toggle("on", b === t)); }
+  else if (d.copy) { const m = cur().msgs[+d.copy]; navigator.clipboard && navigator.clipboard.writeText(m.text).then(() => { t.textContent = "Copied"; }, () => { t.textContent = "Copy failed"; }); }
+  else if (d.retry) { const c = cur(); c.msgs = c.msgs.filter((m) => !m.err); runChat(c); }
+  else if (t.id === "newc") newChat();
+  else if (t.id === "aboutb") { closeNav(); $("#about").showModal(); }
+  else if (t.id === "menu") $("#app").classList.add("nav-open");
+  else if (t.classList.contains("scrim")) closeNav();
+});
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+/* ===== boot ===== */
+$("#menu").innerHTML = ic("menu");
+renderSide(); renderModes(); viewChat();
+</script>
+</body>
+</html>
