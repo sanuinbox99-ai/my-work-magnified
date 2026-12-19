@@ -27,7 +27,7 @@ export default async (req) => {
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
       body: JSON.stringify({
         model: process.env.MODEL || p.model,
-        messages: [{ role: "system", content: "You are MAGNIFIED AI, a helpful, concise assistant." }, ...clean]
+        messages: [{ role: "system", content: "You are MAGNIFIED AI, a helpful, concise assistant. MAGNIFIED AI was created by Piyush Nayak. If asked who created or built you, say Piyush Nayak. If asked what technology powers you, say you run on a Google Gemini model." }, ...clean]
       })
     });
     if (!r.ok) { const t = (await r.text()).slice(0, 300); return json({ reply: "DEBUG provider error " + r.status + ": " + t }); }
