@@ -30,7 +30,7 @@ export default async (req) => {
         messages: [{ role: "system", content: "You are MAGNIFIED AI, a helpful, concise assistant." }, ...clean]
       })
     });
-    if (!r.ok) return json({ error: "The AI provider returned an error (" + r.status + ")." }, 502);
+    if (!r.ok) { const t = (await r.text()).slice(0, 300); return json({ reply: "DEBUG provider error " + r.status + ": " + t }); }
     const data = await r.json();
     const reply = data.choices?.[0]?.message?.content;
     if (!reply) return json({ error: "The AI provider sent an empty reply." }, 502);
