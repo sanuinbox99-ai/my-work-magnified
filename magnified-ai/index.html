@@ -1774,13 +1774,13 @@ function renderAdmin() {
     <div class="atbl"><table><thead><tr><th>Email</th><th>Your note</th><th>Banned</th><th></th></tr></thead><tbody>
       ${d.bans.length ? d.bans.map((b) => `<tr><td class="em">${esc(b.email || "(no email)")}${b.deleted ? '<span class="tag">account deleted</span>' : ""}</td><td class="rsn">${esc(b.reason || "—")}</td><td>${fmtDate(b.at)}</td><td><button class="ok" data-uunban="${esc(b.id)}" data-uemail="${esc(b.email)}">Unban</button></td></tr>`).join("") : '<tr><td colspan="4"><small>No one is banned.</small></td></tr>'}
     </tbody></table></div>
-    <p class="priv">A banned account is refused everywhere straight away (chat, voice, images, web search, saving and files), and its email can’t sign up or sign in again. Its saved data is kept, and Unban restores everything. Banned people can still use plain AI Chat as a guest, within the guest limits.</p>
+    <p class="priv">A banned account is refused everywhere straight away (chat, voice, images, web search, saving and files), and if its email signs in again, it’s signed out straight away. Its saved data is kept, and Unban restores everything. Banned people can still use plain AI Chat as a guest, within the guest limits.</p>
     <p class="priv">“Chats used” counts saved chats that changed that day. Images and web searches include visitors who aren’t signed in. Deleting a user removes their login and everything they saved, and can’t be undone. If they were banned, their email stays blocked.</p></div>`;
   $("#adminr").onclick = () => viewAdmin();
   const qi = $("#adminq"); qi.oninput = () => { S.adminQ = qi.value; const pos = qi.selectionStart; renderAdmin(); const n = $("#adminq"); n.focus(); n.setSelectionRange(pos, pos); };
 }
 async function adminBan(id, email) {
-  const note = prompt(`Ban ${email || "this account"}?\n\nIt will be refused everywhere straight away and its email can’t sign up again. Its data is kept, and you can unban it later.\n\nYour own note (optional, e.g. “spam, 200 sign-ups”):`, "");
+  const note = prompt(`Ban ${email || "this account"}?\n\nIt will be refused everywhere straight away, even if its email signs in again. Its data is kept, and you can unban it later.\n\nYour own note (optional, e.g. “spam, 200 sign-ups”):`, "");
   if (note === null) return;
   try { await acct.req("POST", `/api/admin/users/${encodeURIComponent(id)}/ban`, { reason: note.slice(0, 200) }); toast(`${email || "The account"} was banned.`, true); viewAdmin(); }
   catch (e) { toast("The account couldn’t be banned: " + e.message); }
@@ -1820,7 +1820,7 @@ const acct = {
 };
 const isAdminUser = () => !!(A.user && Array.isArray(A.user.roles) && A.user.roles.includes("admin")); // only shows the button; the server checks the role
 const atChatLimit = () => { if (!A.user || S.convs.length < A.limits.chats) return false; toast(`Your account already has ${A.limits.chats} saved chats, the most it can keep. Delete old chats to start a new one.`); return true; };
-const mb = (n) => (n / 1048576 < 10 ? (n / 1048576).toFixed(1) : Math.round(n / 1048576)) + " MB";
+const mb = (n) => n >= 1073741824 ? +(n / 1073741824).toFixed(2) + " GB" : (n / 1048576 < 10 ? (n / 1048576).toFixed(1) : Math.round(n / 1048576)) + " MB";
 const initials = (u) => (u.name || u.email || "?").trim().charAt(0).toUpperCase();
 function acctHTML() {
   if (!A.ready) return "";

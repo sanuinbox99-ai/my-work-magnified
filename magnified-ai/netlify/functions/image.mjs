@@ -3,7 +3,7 @@
 // Each person (identified by a hash of their IP address) can make DAILY_LIMIT images per UTC day.
 import { createHash } from "node:crypto";
 import { getDatabase } from "@netlify/database";
-import { currentUser, saveFile, isBanned, suspended, signinRequired } from "../lib/account.mjs";
+import { currentUser, saveFile, isBanned, suspended, signinRequired, bytesLimit } from "../lib/account.mjs";
 
 const DAILY_LIMIT = 50;
 const MODEL = "@cf/black-forest-labs/flux-1-schnell";
@@ -100,7 +100,7 @@ export default async (req, context) => {
   // Signed-in people keep their images in their account (Netlify Blobs), so they appear on all their devices.
   let saved = null, saveError = null;
   {
-    try { const id = await saveFile(db, user.id, { kind: "image", data: "data:image/jpeg;base64," + image, prompt, style }); saved = { id, url: `/api/files/${id}` }; }
+    try { const id = await saveFile(db, user.id, { kind: "image", data: "data:image/jpeg;base64," + image, prompt, style }, bytesLimit(user)); saved = { id, url: `/api/files/${id}` }; }
     catch (e) { if (!e.status) console.error("Couldn’t save image to account", e.cause?.message || e.message); saveError = e.status ? e.message : "The image couldn’t be saved to your account, so download it to keep it."; }
   }
   return json({ images: ["data:image/jpeg;base64," + image], style, remaining: Math.max(0, DAILY_LIMIT - count), limit: DAILY_LIMIT, saved, saveError });

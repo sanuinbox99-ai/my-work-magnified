@@ -2,7 +2,7 @@
 // and their attachments and generated images in Netlify Blobs, so everything appears on all their devices.
 // Limits per person: 200 chats and 100 MB in total.
 import { getDatabase } from "@netlify/database";
-import { LIMITS, json, currentUser, sameOrigin, usage, saveFile, removeFiles, fileStore, fileKey, fileResponse, fullMsg, isBanned, suspended } from "../lib/account.mjs";
+import { LIMITS, json, currentUser, sameOrigin, usage, saveFile, removeFiles, fileStore, fileKey, fileResponse, fullMsg, isBanned, suspended, bytesLimit } from "../lib/account.mjs";
 
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 const THUMB_URL = /^\/api\/files\/[a-f0-9]{32}\/thumb$/;
@@ -39,13 +39,13 @@ export default async (req, context) => {
   try { db = getDatabase(); } catch (e) { console.error("Database unavailable", e.message); return json({ error: "Your saved chats are temporarily unavailable." }, 503); }
   try { if (await isBanned(db, user)) return suspended(); }
   catch (e) { console.error("Ban check failed", e.cause?.message || e.message); return json({ error: "Your saved chats are temporarily unavailable." }, 503); }
-  const owner = user.id, url = new URL(req.url), parts = url.pathname.replace(/\/+$/, "").split("/").slice(2); // ["convs", id] | ["files", id, "thumb"] | ["account"]
+  const owner = user.id, maxBytes = bytesLimit(user), url = new URL(req.url), parts = url.pathname.replace(/\/+$/, "").split("/").slice(2); // ["convs", id] | ["files", id, "thumb"] | ["account"]
   const [area, id, extra] = parts;
   if (id !== undefined && !ID.test(id)) return json({ error: "Not found." }, 404);
 
   try {
     if (area === "account") {
-      if (req.method === "GET") return json({ usage: await usage(db, owner) });
+      if (req.method === "GET") return json({ usage: await usage(db, owner, maxBytes) });
       if (req.method === "DELETE") { // "Delete all my data"
         const files = await db.sql`DELETE FROM files WHERE owner = ${owner} RETURNING id, has_thumb`;
         await db.sql`DELETE FROM conversations WHERE owner = ${owner}`;
@@ -57,7 +57,7 @@ export default async (req, context) => {
     if (area === "convs") {
       if (!id && req.method === "GET") {
         const rows = await db.sql`SELECT id, title, voice, renamed, titled, messages, updated_at FROM conversations WHERE owner = ${owner} ORDER BY updated_at DESC LIMIT ${LIMITS.chats}`;
-        return json({ convs: rows.map(row), usage: await usage(db, owner) });
+        return json({ convs: rows.map(row), usage: await usage(db, owner, maxBytes) });
       }
       if (id && req.method === "PUT") {
         let b; try { b = await req.json(); } catch { return json({ error: "Invalid request." }, 400); }
@@ -66,9 +66,9 @@ export default async (req, context) => {
         const body = JSON.stringify(msgs), bytes = body.length;
         if (bytes > LIMITS.convBytes) return json({ error: "This chat is too long to save. Start a new chat.", code: "chat_too_big" }, 413);
         const [have] = await db.sql`SELECT bytes FROM conversations WHERE owner = ${owner} AND id = ${id}`;
-        const u = await usage(db, owner);
+        const u = await usage(db, owner, maxBytes);
         if (!have && u.chats >= LIMITS.chats) return json({ error: `Your account already has ${LIMITS.chats} saved chats, the most it can keep. Delete old chats to save new ones.`, code: "chat_limit" }, 409);
-        if (u.bytes - (have ? have.bytes : 0) + bytes > LIMITS.bytes) return json({ error: fullMsg(), code: "storage_full" }, 413);
+        if (u.bytes - (have ? have.bytes : 0) + bytes > maxBytes) return json({ error: fullMsg(maxBytes), code: "storage_full" }, 413);
         const ts = Number.isFinite(b.ts) ? new Date(Math.min(b.ts, Date.now() + 60000)) : new Date();
         const title = str(b.title, 120).trim() || "New chat";
         await db.sql`INSERT INTO conversations (owner, id, title, voice, renamed, titled, messages, bytes, updated_at)
@@ -93,14 +93,14 @@ export default async (req, context) => {
     if (area === "files") {
       if (!id && req.method === "GET") { // saved generated images, newest first
         const rows = await db.sql`SELECT id, prompt, style, created_at FROM files WHERE owner = ${owner} AND kind = 'image' ORDER BY created_at DESC LIMIT 200`;
-        return json({ images: rows.map((r) => ({ id: r.id, prompt: r.prompt || "", style: r.style || "", ts: new Date(r.created_at).getTime() })), usage: await usage(db, owner) });
+        return json({ images: rows.map((r) => ({ id: r.id, prompt: r.prompt || "", style: r.style || "", ts: new Date(r.created_at).getTime() })), usage: await usage(db, owner, maxBytes) });
       }
       if (!id && req.method === "POST") { // a chat attachment, or a generated image made before signing in
         let b; try { b = await req.json(); } catch { return json({ error: "Invalid request." }, 400); }
         const kind = b && b.kind === "image" ? "image" : "attachment";
-        const fid = await saveFile(db, owner, { kind, data: b.data, thumb: b.thumb, name: b.name, conversation: b.conversation, prompt: b.prompt, style: b.style });
+        const fid = await saveFile(db, owner, { kind, data: b.data, thumb: b.thumb, name: b.name, conversation: b.conversation, prompt: b.prompt, style: b.style }, maxBytes);
         const [r] = await db.sql`SELECT has_thumb FROM files WHERE owner = ${owner} AND id = ${fid}`;
-        return json({ id: fid, url: `/api/files/${fid}`, thumb: r && r.has_thumb ? `/api/files/${fid}/thumb` : null, usage: await usage(db, owner) });
+        return json({ id: fid, url: `/api/files/${fid}`, thumb: r && r.has_thumb ? `/api/files/${fid}/thumb` : null, usage: await usage(db, owner, maxBytes) });
       }
       if (id && req.method === "GET") {
         if (extra && extra !== "thumb") return json({ error: "Not found." }, 404);

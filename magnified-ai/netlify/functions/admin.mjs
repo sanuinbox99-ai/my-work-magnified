@@ -2,7 +2,7 @@
 // It returns counts only (users, chats, storage, daily usage) and never the content of anyone's chats or files.
 import { admin } from "@netlify/identity";
 import { getDatabase } from "@netlify/database";
-import { LIMITS, json, currentUser, sameOrigin, removeFiles } from "../lib/account.mjs";
+import { LIMITS, json, currentUser, sameOrigin, removeFiles, bytesLimit } from "../lib/account.mjs";
 
 const DAYS = 14;
 const isAdmin = (u) => !!u && Array.isArray(u.roles) && u.roles.includes("admin");
@@ -49,7 +49,7 @@ export default async (req) => {
       const files = await db.sql`DELETE FROM files WHERE owner = ${id} RETURNING id, has_thumb`;
       await db.sql`DELETE FROM conversations WHERE owner = ${id}`;
       await removeFiles(id, files);
-      await admin.deleteUser(id); // a ban (if any) is kept, so that email still can't sign up again
+      await admin.deleteUser(id); // a ban (if any) is kept, so that email is still refused everywhere if it signs up again
       return json({ ok: true });
     }
     if (req.method !== "GET" || parts.length) return json({ error: "Not found." }, 404);
@@ -80,7 +80,7 @@ export default async (req) => {
         created: u.createdAt ? new Date(u.createdAt).getTime() : null, lastActive,
         chats: c ? c.chats : 0, images: f ? f.images : 0, bytes,
         banned: bans.has(u.id), banReason: bans.has(u.id) ? bans.get(u.id).reason || "" : "",
-        nearLimit: (c ? c.chats : 0) >= LIMITS.chats * 0.8 || bytes >= LIMITS.bytes * 0.8
+        nearLimit: (c ? c.chats : 0) >= LIMITS.chats * 0.8 || bytes >= bytesLimit(u) * 0.8
       };
     }).sort((a, b) => (b.created || 0) - (a.created || 0));
 
