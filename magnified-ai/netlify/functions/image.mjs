@@ -3,6 +3,7 @@
 // Each person (identified by a hash of their IP address) can make DAILY_LIMIT images per UTC day.
 import { createHash } from "node:crypto";
 import { getDatabase } from "@netlify/database";
+import { currentUser, saveFile, isBanned, suspended, signinRequired } from "../lib/account.mjs";
 
 const DAILY_LIMIT = 50;
 const MODEL = "@cf/black-forest-labs/flux-1-schnell";
@@ -42,6 +43,11 @@ export default async (req, context) => {
   let db;
   try { db = getDatabase(); } catch (e) { console.error("Database unavailable", e.message); return json({ error: "Image generation is temporarily unavailable. Try again later." }, 503); }
   const visitor = visitorId(req, context);
+  // image generation is for signed-in accounts only; banned accounts are refused
+  const user = await currentUser();
+  if (!user) return signinRequired("image generation");
+  try { if (await isBanned(db, user)) return suspended(); }
+  catch (e) { console.error("Ban check failed", e.cause?.message || e.message); return json({ error: "Image generation is temporarily unavailable. Try again later." }, 503); }
 
   if (req.method === "GET") {
     try { return json({ limit: DAILY_LIMIT, remaining: Math.max(0, DAILY_LIMIT - (await used(db, visitor))) }); }
@@ -91,7 +97,13 @@ export default async (req, context) => {
   }
 
   if (Math.random() < 0.02) { try { await db.sql`DELETE FROM image_usage WHERE day < ${today()}::date - 7`; } catch { /* cleanup is best effort */ } }
-  return json({ images: ["data:image/jpeg;base64," + image], style, remaining: Math.max(0, DAILY_LIMIT - count), limit: DAILY_LIMIT });
+  // Signed-in people keep their images in their account (Netlify Blobs), so they appear on all their devices.
+  let saved = null, saveError = null;
+  {
+    try { const id = await saveFile(db, user.id, { kind: "image", data: "data:image/jpeg;base64," + image, prompt, style }); saved = { id, url: `/api/files/${id}` }; }
+    catch (e) { if (!e.status) console.error("Couldn’t save image to account", e.cause?.message || e.message); saveError = e.status ? e.message : "The image couldn’t be saved to your account, so download it to keep it."; }
+  }
+  return json({ images: ["data:image/jpeg;base64," + image], style, remaining: Math.max(0, DAILY_LIMIT - count), limit: DAILY_LIMIT, saved, saveError });
 };
 
 export const config = { path: "/image" };

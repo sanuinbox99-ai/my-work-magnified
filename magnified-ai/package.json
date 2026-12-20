@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@netlify/database": "^2.0.6"
+    "@netlify/blobs": "^11.1.15",
+    "@netlify/database": "^2.0.6",
+    "@netlify/identity": "^2.0.1"
   }
 }
