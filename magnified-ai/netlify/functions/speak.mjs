@@ -2,6 +2,8 @@
 // Cloudflare Workers AI (Deepgram Aura-1, English). Env vars: CF_ACCOUNT_ID, CF_API_TOKEN (same as image generation).
 // It shares Cloudflare's free daily allowance with image generation, so the page falls back to the device voice
 // when this fails. Pieces are short and each visitor is rate limited to keep that allowance for everyone.
+import { getDatabase } from "@netlify/database";
+import { currentUser, isBanned, suspended, signinRequired } from "../lib/account.mjs";
 const MODEL = "@cf/deepgram/aura-1";
 const SPEAKERS = ["asteria", "luna", "stella", "athena", "hera", "orion", "arcas", "perseus", "angus", "orpheus", "helios", "zeus"];
 const MAX_CHARS = 600;
@@ -22,6 +24,11 @@ export default async (req, context) => {
   const account = process.env.CF_ACCOUNT_ID, token = process.env.CF_API_TOKEN;
   if (!account || !token) return json({ error: "The natural voice isn’t set up on the server.", code: "setup" }, 500);
 
+  // the voice assistant is for signed-in accounts only; banned accounts are refused
+  const user = await currentUser();
+  if (!user) return signinRequired("the voice assistant");
+  try { if (await isBanned(getDatabase(), user)) return suspended(); }
+  catch (e) { console.error("Ban check failed", e.cause?.message || e.message); return json({ error: "The natural voice is temporarily unavailable.", code: "upstream" }, 503); }
   const id = context?.ip || req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
   if (limited(id)) return json({ error: "The natural voice is being used too quickly. Your device voice is used for now.", code: "busy" }, 429);
 
