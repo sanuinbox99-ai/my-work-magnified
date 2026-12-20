@@ -3,13 +3,13 @@
 // TAVILY_API_KEY for web search (only used when the visitor turns on the web search button).
 import { createHash } from "node:crypto";
 import { getDatabase } from "@netlify/database";
-import { currentUser, isBanned, suspended, signinRequired } from "../lib/account.mjs";
+import { currentUser, isBanned, suspended, signinRequired, isAdmin } from "../lib/account.mjs";
 
 const PROVIDERS = {
   gemini: { url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", key: "GEMINI_API_KEY", model: "gemini-3.5-flash-lite", engine: "a Google Gemini model", vision: true },
   groq: { url: "https://api.groq.com/openai/v1/chat/completions", key: "GROQ_API_KEY", model: "openai/gpt-oss-120b", engine: "an open model hosted by Groq", vision: false }
 };
-const LIMIT = { max: 30, windowMs: 10 * 60 * 1000 }; // per visitor, best effort (resets when the function restarts)
+const LIMIT = { max: 30, admin: 300, windowMs: 10 * 60 * 1000 }; // per visitor (the admin gets 300), best effort (resets when the function restarts)
 const hits = new Map(), titleHits = new Map();
 // Attachments: text/code/PDF contents arrive inside message text; images arrive as data URLs (resized in the browser).
 const MAX = { msgChars: 320000, totalChars: 400000, images: 8, imageChars: 3000000, totalImageChars: 4500000 };
@@ -139,7 +139,7 @@ export default async (req, context) => {
     let tb; try { tb = await req.json(); } catch { return json({ error: "Invalid request." }, 400); }
     return makeTitle(p, key, tb || {});
   }
-  if (limited(id)) return json({ error: "You’re sending messages too quickly. Please wait a few minutes and try again." }, 429);
+  if (isAdmin(user) ? limited("admin:" + user.id, hits, LIMIT.admin) : limited(id)) return json({ error: "You’re sending messages too quickly. Please wait a few minutes and try again." }, 429);
 
   let body;
   try { body = await req.json(); } catch { return json({ error: "Invalid request." }, 400); }

@@ -4,6 +4,11 @@ import { getUser, verifyRequestOrigin } from "@netlify/identity";
 import { getStore } from "@netlify/blobs";
 
 export const LIMITS = { chats: 200, bytes: 100 * 1024 * 1024, convBytes: 2 * 1024 * 1024, fileChars: 6 * 1024 * 1024, thumbChars: 160 * 1024 };
+// The site's admin (the "admin" role in Netlify Identity, which only the owner can set) gets 1 GB instead of 100 MB.
+export const ADMIN_BYTES = 1024 * 1024 * 1024;
+export const isAdmin = (u) => !!u && Array.isArray(u.roles) && u.roles.includes("admin");
+export const bytesLimit = (u) => (isAdmin(u) ? ADMIN_BYTES : LIMITS.bytes);
+const sizeText = (n) => (n >= ADMIN_BYTES ? n / ADMIN_BYTES + " GB" : n / 1048576 + " MB");
 export const json = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 // Strong consistency, so a file can be shown straight after it is uploaded.
 export const fileStore = () => getStore({ name: "account-files", consistency: "strong" });
@@ -18,22 +23,22 @@ export async function currentUser() {
 export function sameOrigin(req) {
   try { verifyRequestOrigin(req); return true; } catch { return false; }
 }
-export async function usage(db, owner) {
+export async function usage(db, owner, maxBytes = LIMITS.bytes) {
   const [r] = await db.sql`SELECT
     (SELECT COUNT(*) FROM conversations WHERE owner = ${owner})::int AS chats,
     ((SELECT COALESCE(SUM(bytes), 0) FROM conversations WHERE owner = ${owner}) + (SELECT COALESCE(SUM(bytes), 0) FROM files WHERE owner = ${owner}))::bigint AS bytes`;
-  return { chats: r.chats, bytes: Number(r.bytes), limits: { chats: LIMITS.chats, bytes: LIMITS.bytes } };
+  return { chats: r.chats, bytes: Number(r.bytes), limits: { chats: LIMITS.chats, bytes: maxBytes } };
 }
-export const fullMsg = () => `Your account’s storage is full (${LIMITS.bytes / 1048576} MB). Delete old chats or images to make room.`;
+export const fullMsg = (maxBytes = LIMITS.bytes) => `Your account’s storage is full (${sizeText(maxBytes)}). Delete old chats or images to make room.`;
 
 // Saves a file (a data URL or text) and its optional thumbnail. Returns the new id, or throws an error with a status.
-export async function saveFile(db, owner, { kind, data, thumb, name, conversation, prompt, style }) {
+export async function saveFile(db, owner, { kind, data, thumb, name, conversation, prompt, style }, maxBytes = LIMITS.bytes) {
   if (typeof data !== "string" || !data || data.length > LIMITS.fileChars) throw Object.assign(new Error("That file is too large to save."), { status: 413 });
   if (thumb != null && (typeof thumb !== "string" || thumb.length > LIMITS.thumbChars || !DATA_URL.test(thumb))) thumb = null;
   if (kind === "image" && !DATA_URL.test(data)) throw Object.assign(new Error("That image couldn’t be saved."), { status: 400 });
   const bytes = data.length + (thumb ? thumb.length : 0);
   const u = await usage(db, owner);
-  if (u.bytes + bytes > LIMITS.bytes) throw Object.assign(new Error(fullMsg()), { status: 413, code: "storage_full" });
+  if (u.bytes + bytes > maxBytes) throw Object.assign(new Error(fullMsg(maxBytes)), { status: 413, code: "storage_full" });
   const id = newId(), store = fileStore();
   await store.set(fileKey(owner, id), data);
   if (thumb) await store.set(fileKey(owner, id, true), thumb);
@@ -56,6 +61,7 @@ export function fileResponse(value, raw) {
 }
 
 // ===== bans: checked on the server for every request from a signed-in account =====
+// A banned person can still finish signing in, but every request is refused and the app signs them out straight away.
 export const suspendedMsg = "This account has been suspended, so it can’t be used on MAGNIFIED AI.";
 export const suspended = () => json({ error: suspendedMsg, code: "suspended" }, 403);
 export const signinRequired = (what) => json({ error: `Sign in to use ${what}. It’s free.`, code: "signin_required" }, 401);
