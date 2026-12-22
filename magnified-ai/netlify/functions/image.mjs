@@ -3,7 +3,7 @@
 // Each person (identified by a hash of their IP address) can make DAILY_LIMIT images per UTC day.
 import { createHash } from "node:crypto";
 import { getDatabase } from "@netlify/database";
-import { currentUser, saveFile, isBanned, suspended, signinRequired, bytesLimit } from "../lib/account.mjs";
+import { currentUser, saveFile, isBanned, suspended, signinRequired, bytesLimit, track, KEEP_DAYS } from "../lib/account.mjs";
 
 const DAILY_LIMIT = 50;
 const MODEL = "@cf/black-forest-labs/flux-1-schnell";
@@ -70,6 +70,8 @@ export default async (req, context) => {
   catch (e) { console.error("Usage update failed", e.cause?.message || e.message); return json({ error: "Image generation is temporarily unavailable. Try again later." }, 503); }
   if (count === null) return json({ error: `You’ve used all ${DAILY_LIMIT} of today’s images. Your allowance resets at midnight UTC.`, remaining: 0 }, 429);
 
+  await track(context, db, user.id);
+
   let r, d;
   try {
     r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/run/${MODEL}`, {
@@ -96,7 +98,7 @@ export default async (req, context) => {
     return json({ error }, 502);
   }
 
-  if (Math.random() < 0.02) { try { await db.sql`DELETE FROM image_usage WHERE day < ${today()}::date - 7`; } catch { /* cleanup is best effort */ } }
+  if (Math.random() < 0.02) { try { await db.sql`DELETE FROM image_usage WHERE day < ${today()}::date - ${KEEP_DAYS}::int`; } catch { /* cleanup is best effort */ } }
   // Signed-in people keep their images in their account (Netlify Blobs), so they appear on all their devices.
   let saved = null, saveError = null;
   {

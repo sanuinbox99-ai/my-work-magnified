@@ -2,11 +2,9 @@
 // It returns counts only (users, chats, storage, daily usage) and never the content of anyone's chats or files.
 import { admin } from "@netlify/identity";
 import { getDatabase } from "@netlify/database";
-import { LIMITS, json, currentUser, sameOrigin, removeFiles, bytesLimit } from "../lib/account.mjs";
+import { LIMITS, json, currentUser, sameOrigin, removeFiles, bytesLimit, forgetActivity, utcDay, KEEP_DAYS } from "../lib/account.mjs";
 
-const DAYS = 14;
 const isAdmin = (u) => !!u && Array.isArray(u.roles) && u.roles.includes("admin");
-const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : null);
 
 async function allUsers() {
   const out = [];
@@ -48,33 +46,36 @@ export default async (req) => {
       if (id === me.id) return json({ error: "You can’t delete your own admin account here." }, 400);
       const files = await db.sql`DELETE FROM files WHERE owner = ${id} RETURNING id, has_thumb`;
       await db.sql`DELETE FROM conversations WHERE owner = ${id}`;
+      await forgetActivity(db, id);
       await removeFiles(id, files);
       await admin.deleteUser(id); // a ban (if any) is kept, so that email is still refused everywhere if it signs up again
       return json({ ok: true });
     }
     if (req.method !== "GET" || parts.length) return json({ error: "Not found." }, 404);
 
-    const [users, chatRows, fileRows, daily, imgDaily, searchDaily, banRows] = await Promise.all([
+    const today = utcDay();
+    const [users, chatRows, fileRows, seenRows, daily, banRows] = await Promise.all([
       allUsers(),
       db.sql`SELECT owner, COUNT(*)::int AS chats, COALESCE(SUM(bytes), 0)::bigint AS bytes, MAX(updated_at) AS last FROM conversations GROUP BY owner`,
       db.sql`SELECT owner, COUNT(*) FILTER (WHERE kind = 'image')::int AS images, COALESCE(SUM(bytes), 0)::bigint AS bytes FROM files GROUP BY owner`,
-      db.sql`SELECT d::date AS day,
-          (SELECT COUNT(*) FROM conversations WHERE created_at::date = d::date)::int AS new_chats,
-          (SELECT COUNT(*) FROM conversations WHERE updated_at::date = d::date)::int AS active_chats,
-          (SELECT COUNT(DISTINCT owner) FROM conversations WHERE updated_at::date = d::date)::int AS active_users
-        FROM generate_series(CURRENT_DATE - ${DAYS - 1}::int, CURRENT_DATE, '1 day') AS d ORDER BY d`,
-      db.sql`SELECT day, SUM(count)::int AS n FROM image_usage WHERE day > CURRENT_DATE - ${DAYS}::int GROUP BY day`,
-      db.sql`SELECT day, SUM(count)::int AS n FROM search_usage WHERE day > CURRENT_DATE - ${DAYS}::int GROUP BY day`,
+      db.sql`SELECT owner, MAX(last_seen) AS last FROM daily_users GROUP BY owner`,
+      db.sql`SELECT to_char(d, 'YYYY-MM-DD') AS day,
+          (SELECT COUNT(*) FROM daily_users WHERE day = d::date)::int AS active_users,
+          (SELECT COUNT(*) FROM daily_chats WHERE day = d::date AND is_new)::int AS new_chats,
+          (SELECT COUNT(*) FROM daily_chats WHERE day = d::date AND used)::int AS active_chats,
+          (SELECT COALESCE(SUM(count), 0) FROM image_usage WHERE day = d::date)::int AS images,
+          (SELECT COALESCE(SUM(count), 0) FROM search_usage WHERE day = d::date)::int AS searches
+        FROM generate_series(${today}::date - ${KEEP_DAYS - 1}::int, ${today}::date, interval '1 day') AS d ORDER BY d`,
       db.sql`SELECT user_id, email, reason, banned_at FROM bans ORDER BY banned_at DESC`
     ]);
     const bans = new Map(banRows.map((r) => [r.user_id, r]));
 
     const chats = new Map(chatRows.map((r) => [r.owner, r])), files = new Map(fileRows.map((r) => [r.owner, r]));
-    const imgs = new Map(imgDaily.map((r) => [day(r.day), r.n])), srch = new Map(searchDaily.map((r) => [day(r.day), r.n]));
-    const today = day(new Date()), weekAgo = Date.now() - 7 * 864e5;
+    const seen = new Map(seenRows.map((r) => [r.owner, r.last])), weekAgo = Date.now() - 7 * 864e5;
     const list = users.map((u) => {
       const c = chats.get(u.id), f = files.get(u.id), bytes = Number(c ? c.bytes : 0) + Number(f ? f.bytes : 0);
-      const lastActive = [u.lastSignInAt, c && c.last].filter(Boolean).map((x) => new Date(x).getTime()).sort((a, b) => b - a)[0] || null;
+      const ban = bans.get(u.id), signIn = ban && new Date(u.lastSignInAt) > new Date(ban.banned_at) ? null : u.lastSignInAt; // a refused sign-in isn't activity
+      const lastActive = [seen.get(u.id), signIn, c && c.last].filter(Boolean).map((x) => new Date(x).getTime()).sort((a, b) => b - a)[0] || null;
       return {
         id: u.id, email: u.email || "", name: u.name || "", provider: u.provider || "email", admin: isAdmin(u),
         created: u.createdAt ? new Date(u.createdAt).getTime() : null, lastActive,
@@ -88,7 +89,7 @@ export default async (req) => {
       totals: {
         users: list.length,
         newThisWeek: list.filter((u) => u.created && u.created >= weekAgo).length,
-        activeToday: list.filter((u) => u.lastActive && day(u.lastActive) === today).length,
+        activeToday: daily[daily.length - 1].active_users,
         chats: list.reduce((n, u) => n + u.chats, 0),
         images: list.reduce((n, u) => n + u.images, 0),
         bytes: list.reduce((n, u) => n + u.bytes, 0),
@@ -96,7 +97,7 @@ export default async (req) => {
         banned: banRows.length
       },
       bans: banRows.map((r) => ({ id: r.user_id, email: r.email, reason: r.reason || "", at: new Date(r.banned_at).getTime(), deleted: !users.some((u) => u.id === r.user_id) })),
-      days: daily.map((r) => { const d = day(r.day); return { day: d, newChats: r.new_chats, activeChats: r.active_chats, activeUsers: r.active_users, images: imgs.get(d) || 0, searches: srch.get(d) || 0 }; }),
+      days: daily.map((r) => ({ day: r.day, newChats: r.new_chats, activeChats: r.active_chats, activeUsers: r.active_users, images: r.images, searches: r.searches })),
       users: list,
       limits: { chats: LIMITS.chats, bytes: LIMITS.bytes },
       me: me.id

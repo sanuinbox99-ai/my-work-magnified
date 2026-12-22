@@ -71,3 +71,34 @@ export async function isBanned(db, user) {
   const rows = await db.sql`SELECT 1 FROM bans WHERE user_id = ${user.id} OR (${email} <> '' AND lower(email) = ${email}) LIMIT 1`;
   return rows.length > 0;
 }
+
+// ===== daily activity for the admin page (days are UTC) =====
+export const KEEP_DAYS = 14; // days shown on the admin page; daily counts are kept at least this long
+export const utcDay = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);
+// Notes that a signed-in person used the site today and, when a chat was saved, whether that chat is new or was used today.
+// Runs after the answer is sent where possible, and never makes a request fail.
+export async function track(context, db, owner, chat) {
+  const job = record(db, owner, chat).catch((e) => console.error("Couldn’t record activity", e.cause?.message || e.message));
+  if (context && typeof context.waitUntil === "function") context.waitUntil(job); else await job;
+}
+async function record(db, owner, chat) {
+  const day = utcDay();
+  await db.sql`INSERT INTO daily_users (day, owner) VALUES (${day}::date, ${owner})
+    ON CONFLICT (day, owner) DO UPDATE SET last_seen = now() WHERE daily_users.last_seen < now() - interval '1 minute'`;
+  if (chat && (chat.isNew || chat.used)) await db.sql`INSERT INTO daily_chats (day, owner, chat, is_new, used) VALUES (${day}::date, ${owner}, ${chat.id}, ${!!chat.isNew}, ${!!chat.used})
+    ON CONFLICT (day, owner, chat) DO UPDATE SET is_new = daily_chats.is_new OR EXCLUDED.is_new, used = daily_chats.used OR EXCLUDED.used`;
+  if (Math.random() < 0.02) await pruneActivity(db, day);
+}
+// Old days are removed, except each person's latest one, which "Last active" still needs.
+export async function pruneActivity(db, day = utcDay()) {
+  await db.sql`DELETE FROM daily_chats WHERE day < ${day}::date - ${KEEP_DAYS}::int`;
+  await db.sql`DELETE FROM daily_users d WHERE d.day < ${day}::date - ${KEEP_DAYS}::int
+    AND (d.owner LIKE 'deleted:%' OR EXISTS (SELECT 1 FROM daily_users n WHERE n.owner = d.owner AND n.day > d.day))`;
+}
+// Keeps the daily totals but cuts the link to the person. When only the saved data is deleted, the account still exists,
+// so today's visit keeps its id: otherwise the same person would be counted twice today.
+export async function forgetActivity(db, owner, keepToday) {
+  const gone = "deleted:" + newId();
+  await db.sql`UPDATE daily_chats SET owner = ${gone} WHERE owner = ${owner}`;
+  await db.sql`UPDATE daily_users SET owner = ${gone} WHERE owner = ${owner} AND (${!keepToday}::boolean OR day < ${utcDay()}::date)`;
+}

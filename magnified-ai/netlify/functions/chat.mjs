@@ -3,7 +3,7 @@
 // TAVILY_API_KEY for web search (only used when the visitor turns on the web search button).
 import { createHash } from "node:crypto";
 import { getDatabase } from "@netlify/database";
-import { currentUser, isBanned, suspended, signinRequired, isAdmin } from "../lib/account.mjs";
+import { currentUser, isBanned, suspended, signinRequired, isAdmin, track, KEEP_DAYS } from "../lib/account.mjs";
 
 const PROVIDERS = {
   gemini: { url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", key: "GEMINI_API_KEY", model: "gemini-3.5-flash-lite", engine: "a Google Gemini model", vision: true },
@@ -162,6 +162,8 @@ export default async (req, context) => {
   if (imgCount > MAX.images || imgChars > MAX.totalImageChars) return json({ error: "Too many images in this conversation. Start a new chat to send more." }, 400);
   if (imgCount && !p.vision) return json({ error: "The AI model this site uses can only read text, so images can’t be sent. Remove the image, or attach text, code or PDF files instead." }, 400);
 
+  if (user) await track(context, getDatabase(), user.id);
+
   // Web search runs only when the visitor turned on the web search button for this message.
   let sources = [], searched = "", remaining = null, searchDb = null, searchVis = null;
   if (body.search === true && body.voice !== true) {
@@ -183,7 +185,7 @@ export default async (req, context) => {
       await refundSearch(db, visitor);
       return json({ error: e.status === 432 || e.status === 433 || e.status === 429 ? "The site’s web search allowance has run out for now. Turn off web search to get an answer without it." : e.status === 401 ? "The web search service rejected the site’s key. Turn off web search to get an answer without it." : "Web search didn’t work this time. Try again, or turn off web search to get an answer without it." }, 502);
     }
-    if (Math.random() < 0.02) { try { await db.sql`DELETE FROM search_usage WHERE day < ${today()}::date - 7`; } catch { /* cleanup is best effort */ } }
+    if (Math.random() < 0.02) { try { await db.sql`DELETE FROM search_usage WHERE day < ${today()}::date - ${KEEP_DAYS}::int`; } catch { /* cleanup is best effort */ } }
   }
 
   const now = localDate(body.tz);

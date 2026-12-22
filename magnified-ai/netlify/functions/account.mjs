@@ -2,7 +2,7 @@
 // and their attachments and generated images in Netlify Blobs, so everything appears on all their devices.
 // Limits per person: 200 chats and 100 MB in total.
 import { getDatabase } from "@netlify/database";
-import { LIMITS, json, currentUser, sameOrigin, usage, saveFile, removeFiles, fileStore, fileKey, fileResponse, fullMsg, isBanned, suspended, bytesLimit } from "../lib/account.mjs";
+import { LIMITS, json, currentUser, sameOrigin, usage, saveFile, removeFiles, fileStore, fileKey, fileResponse, fullMsg, isBanned, suspended, bytesLimit, track, forgetActivity, utcDay } from "../lib/account.mjs";
 
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 const THUMB_URL = /^\/api\/files\/[a-f0-9]{32}\/thumb$/;
@@ -49,13 +49,15 @@ export default async (req, context) => {
       if (req.method === "DELETE") { // "Delete all my data"
         const files = await db.sql`DELETE FROM files WHERE owner = ${owner} RETURNING id, has_thumb`;
         await db.sql`DELETE FROM conversations WHERE owner = ${owner}`;
+        await forgetActivity(db, owner, true);
         await removeFiles(owner, files);
         return json({ ok: true });
       }
     }
 
     if (area === "convs") {
-      if (!id && req.method === "GET") {
+      if (!id && req.method === "GET") { // the page asks for this whenever someone opens it or comes back to it
+        await track(context, db, owner);
         const rows = await db.sql`SELECT id, title, voice, renamed, titled, messages, updated_at FROM conversations WHERE owner = ${owner} ORDER BY updated_at DESC LIMIT ${LIMITS.chats}`;
         return json({ convs: rows.map(row), usage: await usage(db, owner, maxBytes) });
       }
@@ -75,6 +77,8 @@ export default async (req, context) => {
           VALUES (${owner}, ${id}, ${title}, ${b.voice === true}, ${b.renamed === true}, ${b.titled === true}, ${body}::jsonb, ${bytes}, ${ts})
           ON CONFLICT (owner, id) DO UPDATE SET title = EXCLUDED.title, voice = EXCLUDED.voice, renamed = EXCLUDED.renamed, titled = EXCLUDED.titled,
             messages = EXCLUDED.messages, bytes = EXCLUDED.bytes, updated_at = EXCLUDED.updated_at`;
+        // a chat moved in from the browser, or only renamed, keeps its older time and doesn't count as used today
+        await track(context, db, owner, { id, isNew: !have, used: utcDay(ts) >= utcDay() || Date.now() - ts < 600000 });
         // attachments of messages that were edited away are no longer needed
         const keep = JSON.stringify(msgs.flatMap((m) => (m.att || []).map((x) => x.file).filter(Boolean)));
         const unused = await db.sql`DELETE FROM files WHERE owner = ${owner} AND conversation = ${id} AND kind = 'attachment'
