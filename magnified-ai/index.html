@@ -375,8 +375,8 @@ dialog h3{font:700 22px var(--disp);margin:0 0 10px}
 .code{margin:0 0 .9em;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#080b18}.ch{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:#10142a;font-size:12px;color:var(--mu)}.ch button{color:var(--mu);padding:3px 8px;border-radius:6px;font-size:12px}.ch button:hover{background:var(--panel2);color:var(--tx)}.code pre{margin:0;padding:12px 14px;overflow-x:auto}.md .code code{background:none;border:0;padding:0;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .modes button .sh{display:none;font-style:normal}
 .gi{position:relative}
-/* ===== tablets and phones (the desktop layout above is unchanged) ===== */
-@media(max-width:820px){
+/* ===== tablets and phones, including phones held sideways (the desktop layout above is unchanged) ===== */
+@media (max-width:820px),(max-height:500px) and (pointer:coarse){
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html.kb{padding-bottom:0}
 .app{grid-template-columns:1fr}
@@ -384,7 +384,8 @@ aside{position:fixed;z-index:20;left:0;top:0;bottom:0;width:min(300px,86vw);padd
 .nav-open aside{transform:none;box-shadow:14px 0 40px rgba(0,0,0,.5)}
 .nav-open .scrim{display:block;position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.55)}
 .menu{display:block}
-.top{padding:10px 12px;gap:6px;padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px))}
+main{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.top{padding:10px 12px;gap:6px}
 .modes button{padding:8px 10px;font-size:13px;min-height:40px}
 .ib.web.on b{display:none}
 .orbx{--orb:112px}
@@ -423,6 +424,25 @@ button,a,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:tra
 .matt img{max-width:min(220px,100%)}
 #toasts{top:calc(12px + env(safe-area-inset-top,0px))}
 footer{padding:4px 12px 6px;font-size:11px}
+/* voice conversation: the messages fill the screen and are the only thing that scrolls; the orb and buttons stay put below them */
+.wrap.vo.talk{flex:1 1 0;min-height:320px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(80px,1fr);grid-auto-rows:auto;column-gap:12px;align-items:center;padding-top:10px;padding-bottom:6px;overflow:hidden;text-align:left}
+.vo.talk>h2,.vo.talk>.sub,.vo.talk>.vhint{display:none}
+.vo.talk>*{grid-column:1/-1}
+.vo.talk .vlog{grid-row:1;align-self:stretch;max-height:none;min-height:0;margin:0 0 8px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.vo.talk #vnote{grid-row:2}
+.vo.talk .orbx{--orb:68px;grid-column:1;grid-row:3/span 2;width:calc(var(--orb) + 24px);height:calc(var(--orb) + 20px);margin:0}
+.vo.talk .big svg{width:30px;height:30px}
+.vo.talk .orbit{--r:calc(var(--orb)/2 + 9px)}.vo.talk .orbit.o2{--r:calc(var(--orb)/2 + 4px)}
+.vo.talk .sparks{display:none}
+.vo.talk .vst{grid-column:2;grid-row:3;justify-self:start;min-width:0;padding:5px 14px 5px 11px}
+.vo.talk .tr{grid-column:2;grid-row:4;align-self:start;min-height:0;max-height:3.1em;margin:6px 0 0;padding:0 2px;border:0;background:none;overflow-y:auto;font-size:14px;line-height:1.5}
+.vo.talk .vrow{grid-row:5;flex-wrap:nowrap;margin:6px 0 0}
+.vo.talk .vrow .btn{flex:1 1 0;padding:9px 6px;font-size:13.5px;white-space:nowrap}
+.vo.talk #vcancel:not([hidden])~.btn{display:none}
+.vo.talk .vset{grid-row:6;margin:8px 0 0}
+.vo.talk .vset summary{padding:9px 14px}
+.vo.talk .vset summary span{white-space:nowrap}
+.vo.talk .vsbody{max-height:30vh;overflow-y:auto;overscroll-behavior:contain}
 body:has(textarea:focus) footer,html.kb footer{display:none}
 dialog{padding:22px 18px;max-height:calc(100% - 24px);overflow:auto}
 }
@@ -468,6 +488,7 @@ h1{font-size:26px;margin:10px 0 6px}
 .vo .sub{font-size:15px}
 .orbx{--orb:104px;width:calc(var(--orb) + 110px);height:calc(var(--orb) + 110px)}
 .vrow .btn{flex:1 1 auto}
+.vo .tr{margin:12px 0 8px}
 .gate{margin-top:5vh;padding:24px 18px}
 .adm{padding-top:16px}
 .adm h2{font-size:22px}
@@ -476,6 +497,43 @@ h1{font-size:26px;margin:10px 0 6px}
 .tile{padding:10px 12px}
 .tile b{font-size:20px}
 .adm .usearch{max-width:none}
+}
+/* ===== small phones: a tighter voice screen ===== */
+@media(max-width:600px) and (max-height:700px){
+.wrap.vo:not(.talk){padding:8px 12px 10px}
+.vo:not(.talk) .orbx{--orb:92px;width:calc(var(--orb) + 64px);height:calc(var(--orb) + 64px)}
+.vo:not(.talk) .tr{min-height:48px;padding:10px 12px}
+.vo:not(.talk) .vhint{margin-top:6px}
+}
+/* ===== phones held sideways: little height, so things sit side by side ===== */
+@media(max-height:500px) and (pointer:coarse){
+.top{padding:4px 12px}
+footer{padding:1px 12px 3px}
+.wrap.hero{padding-top:8px;padding-bottom:10px}
+.herologo{display:none}
+h1{font-size:24px;margin:0 0 2px}
+.sub{font-size:14px;margin:0 0 12px}
+.chips{margin-top:12px}
+.wrap.msgs{padding-top:12px}
+.gate{margin-top:12px;padding:18px}
+.wrap.vo:not(.talk){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;justify-items:start;align-content:start;padding-top:8px;padding-bottom:10px;text-align:left}
+.vo:not(.talk)>*{grid-column:2}
+.vo:not(.talk)>.orbx{--orb:96px;grid-column:1;grid-row:1/span 7;align-self:center;width:calc(var(--orb) + 72px);height:calc(var(--orb) + 72px)}
+.vo:not(.talk)>.vset{grid-column:1/-1}
+.vo .tr{min-height:44px;margin:8px 0;padding:9px 12px}
+.vo .vhint{display:none}
+.vo .vrow{justify-content:flex-start}
+.wrap.vo.talk{max-width:none;min-height:230px;grid-template-columns:minmax(0,1fr) 84px 196px;grid-template-rows:repeat(4,auto) minmax(0,1fr);padding-top:6px;padding-bottom:4px}
+.vo.talk>*{grid-column:2/-1}
+.vo.talk .vlog{grid-column:1;grid-row:1/-1;margin:0}
+.vo.talk #vnote{grid-row:1}
+.vo.talk .orbx{--orb:60px;grid-column:2;grid-row:2/span 2}
+.vo.talk .vst{grid-column:3;grid-row:2}
+.vo.talk .tr{grid-column:3;grid-row:3;margin:4px 0 0;padding:0 2px}
+.vo.talk .vrow{grid-row:4}
+.vo.talk .vrow .btn{font-size:13px}
+.vo.talk .vset{grid-row:5;align-self:start;max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+.vo.talk .vset .vsbody{max-height:none;overflow:visible}
 }
 /* ===== admin tables on phones: each user and ban becomes a card with labelled values and full-size buttons ===== */
 @media(max-width:640px){
@@ -538,20 +596,22 @@ h1{font-size:26px;margin:10px 0 6px}
 </dialog>
 
 <script>
+/* phones and tablets (also a phone held sideways, which can be wider than 820px); the same rule as in the styles above */
+const SMALL = matchMedia("(max-width: 820px), (max-height: 500px) and (pointer: coarse)");
 /* ===== live wallpaper: particles that gather into "PIYUSH", shimmer, scatter, repeat ===== */
 (() => {
   const cv = document.getElementById("wp"); if (!cv || !cv.getContext) return;
   const cx = cv.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const WORD = "PIYUSH", MAX = 1800, MAX_PHONE = 900; // fewer particles on phones, which are slower
-  const NARROW = () => innerWidth <= 820;
+  const NARROW = () => SMALL.matches;
   const PAL = ["#4f8bff", "#5f7fff", "#6f72fb", "#7c67f8", "#8b5cf6", "#a07bff"];
   const DUR = { drift: 4800, form: 2600, hold: 6500 };
   let W = 0, H = 0, dpr = 1, P = [], phase = "drift", pt = 0, raf = 0, last = 0, t0 = 0;
   const mouse = { x: -1e4, y: -1e4 };
 
   function targets() {
-    const side = innerWidth > 820 ? 272 : 0, mw = W - side;
+    const side = NARROW() ? 0 : 272, mw = W - side;
     const tall = H > mw * 1.15, lines = tall ? [WORD.slice(0, 3), WORD.slice(3)] : [WORD];
     const fs = tall ? Math.max(48, Math.min(mw * 0.36, H * 0.2)) : Math.max(48, Math.min(mw * 0.19, H * 0.3, 280));
     const oc = document.createElement("canvas"); oc.width = Math.max(1, mw); oc.height = Math.max(1, H);
@@ -1100,14 +1160,34 @@ function viewChat() {
     autoFocus(keepDraft(wireComposer("cin", sendChat)));
     return;
   }
-  const st = $("#stage"), keepAt = S.editing != null && same ? st.scrollTop : null;
+  const st = $("#stage"), reading = SMALL.matches && !S.busy && $("#msgs") && !following(st); // phones: a finished reply doesn't move someone who scrolled up to read
+  const keepAt = same && (S.editing != null || reading) ? st.scrollTop : null;
   st.innerHTML = `<div class="wrap msgs" id="msgs">${c.msgs.map(msgHTML).join("")}${S.chatJob && S.chatJob.conv === c && !(c.msgs.length && c.msgs[c.msgs.length - 1].live) ? thinkingHTML() : ""}</div>`;
   $("#dock").innerHTML = `<div class="wrap jumpwrap"><button class="jump" id="jump" aria-label="Jump to the latest message" title="Jump to latest" hidden>${ic("down", 18)}</button>${Composer("cin", "Message MAGNIFIED AI", true)}</div>`; // below the scrolling area, so it always sits at the bottom
   st.classList.add("fade");
   const ta = keepDraft(wireComposer("cin", sendChat));
-  if (keepAt != null) st.scrollTop = keepAt; else st.scrollTop = st.scrollHeight;
+  if (keepAt != null) st.scrollTop = keepAt; else toEnd(st);
   if (S.editing != null) wireEdit(c); else autoFocus(ta);
   highlightCode(); syncJump();
+}
+/* following a reply as it is written. On phones, any scroll up stops the following straight away, so the page never pulls
+   back against a finger; reaching the bottom again resumes it. With a mouse it follows whenever the end is near. */
+const following = (el, near) => (SMALL.matches ? el._follow !== false : el.scrollHeight - el.scrollTop - el.clientHeight < near);
+function toEnd(el) { el._follow = true; el.scrollTop = el.scrollHeight; el._top = el.scrollTop; }
+function trackFollow(el) {
+  let x0 = 0, y0 = 0;
+  el._top = el.scrollTop;
+  el.addEventListener("scroll", () => {
+    const top = el.scrollTop, gap = el.scrollHeight - top - el.clientHeight, last = el._top;
+    if (top < last - 1 && gap > 2) el._follow = false; else if (gap <= 2 || (top > last && gap < 24)) el._follow = true;
+    el._top = top;
+  }, { passive: true });
+  // the finger is noticed before the page has moved, so text arriving at the same moment can't cancel the scroll
+  el.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener("touchmove", (e) => {
+    const dy = e.touches[0].clientY - y0;
+    if (e.touches.length === 1 && dy > 4 && dy > Math.abs(e.touches[0].clientX - x0) && el.scrollTop > 0) el._follow = false;
+  }, { passive: true });
 }
 /* "jump to latest" arrow: shown when the chat is scrolled away from the newest message */
 function syncJump() {
@@ -1116,7 +1196,7 @@ function syncJump() {
   if (j.hidden === away) j.hidden = !away;
   j.classList.toggle("live", !!S.chatJob);
 }
-function jumpToLatest() { const st = $("#stage"); st.scrollTo({ top: st.scrollHeight, behavior: REDUCED.matches ? "auto" : "smooth" }); }
+function jumpToLatest() { const st = $("#stage"); st._follow = true; st.scrollTo({ top: st.scrollHeight, behavior: REDUCED.matches ? "auto" : "smooth" }); }
 /* editing a sent message: the answers after it are replaced by a new one */
 function wireEdit(c) {
   const e = $("#edta"); if (!e) return;
@@ -1254,14 +1334,14 @@ async function sendChat(text, att = []) {
 }
 function updateLive(c) { // the first words replace the "thinking" box; nothing else on screen is redrawn
   const box = $("#msgs"); if (!box) return;
-  const st = $("#stage"), near = st.scrollHeight - st.scrollTop - st.clientHeight < 160;
+  const st = $("#stage"), near = following(st, 160);
   const think = box.querySelector(".m.live:not([data-live])"), i = c.msgs.length - 1;
   if (think && c.msgs[i] && liveNow.has(c.msgs[i])) think.outerHTML = msgHTML(c.msgs[i], i);
   else box.innerHTML = c.msgs.map(msgHTML).join("");
-  if (near) st.scrollTop = st.scrollHeight;
+  if (near) toEnd(st);
 }
 function chatLiveEl(c) { return S.mode === "chat" && S.active === c.id ? $("#msgs [data-live] .md") : null; }
-function followChat() { const st = $("#stage"); if (st && st.scrollHeight - st.scrollTop - st.clientHeight < 200) st.scrollTop = st.scrollHeight; syncJump(); }
+function followChat() { const st = $("#stage"); if (st && following(st, 200)) toEnd(st); syncJump(); }
 async function runChat(c) {
   const ask = [...c.msgs].reverse().find((m) => m.role === "user"), search = !!(ask && ask.web);
   const job = { ctl: new AbortController(), conv: c, stopped: false };
@@ -1625,6 +1705,7 @@ function renderVLive() {
   const s = S.vsess;
   tr.innerHTML = s && (s.final || s.interim) ? `<span>${esc(s.final)}</span><span class="int">${esc(s.interim)}</span>`
     : `<span class="vph">${s ? "Listening… start speaking." : "Your words appear here as you speak."}</span>`;
+  tr.scrollTop = tr.scrollHeight; // phones show the last lines only
 }
 function vNote(text, bad = true) { S.vnote = text ? { text, bad } : null; const n = $("#vnote"); if (n) n.innerHTML = S.vnote ? Note(S.vnote.text, S.vnote.bad) : ""; }
 const vmsgHTML = (m, i) => m.role === "user"
@@ -1632,11 +1713,12 @@ const vmsgHTML = (m, i) => m.role === "user"
   : `<div class="m ai ${m.err ? "err" : ""} ${msgCls(m)}"${liveNow.has(m) ? ' data-live="1"' : ""}><div class="av">${AVATAR()}</div><div class="mb">${m.err ? `<div class="txt">${esc(m.text)}</div><div class="acts"><button data-vretry="1">Retry</button></div>` : `<div class="md">${liveMd(m)}</div>${canSpeak() && !m.live ? `<div class="acts"><button data-vplay="${i}">Read aloud</button></div>` : ""}`}</div></div>`;
 function renderVLog() {
   const box = $("#vlog"); if (!box) return;
-  const c = vconv(), msgs = c ? c.msgs : [], j = S.vjob;
+  const c = vconv(), msgs = c ? c.msgs : [], j = S.vjob, keepAt = SMALL.matches && !following(box) ? box.scrollTop : null;
   box.hidden = !msgs.length;
+  box.parentElement.classList.toggle("talk", !!msgs.length); // phones: the conversation takes over the screen
   box.setAttribute("aria-busy", String(!!j));
   box.innerHTML = msgs.map(vmsgHTML).join("") + (j && j.conv === c && !j.started ? thinkingHTML() : "");
-  box.scrollTop = box.scrollHeight;
+  if (keepAt != null) box.scrollTop = keepAt; else toEnd(box);
   syncVoiceControls();
 }
 
@@ -1771,10 +1853,10 @@ async function runVoice(c) {
   const job = { ctl: new AbortController(), started: false, conv: c, ask: c.msgs[c.msgs.length - 1] };
   S.vjob = job; vNote(""); stopSpeaking();
   const sp = VS.speak ? newSpeech() : null; job.sp = sp;
-  if (onVoice()) { setVState("thinking"); renderVLog(); }
+  if (onVoice()) { setVState("thinking"); $("#vlog")._follow = true; renderVLog(); }
   let msg = null, lv = null;
   const vEl = () => (S.vconv === c.id ? $("#vlog [data-live] .md") : null);
-  const vFollow = () => { const b = $("#vlog"); if (b && b.scrollHeight - b.scrollTop - b.clientHeight < 200) b.scrollTop = b.scrollHeight; };
+  const vFollow = () => { const b = $("#vlog"); if (b && following(b, 200)) toEnd(b); };
   try {
     await api.chatStream(buildHistory(c.msgs), (t) => {
       if (job.cancelled) return;
@@ -1843,9 +1925,11 @@ function viewVoice() {
     <div class="vlog" id="vlog" aria-live="polite" aria-label="Voice conversation" hidden></div></div>`;
   $("#orb").onclick = () => { unlockSpeech(); if (S.vsess) finishVoice(S.vsess, true); else if (vspeaking()) stopSpeaking(); else if (S.vjob) cancelVoice(); else startVoice(); };
   $("#vcancel").onclick = cancelVoice;
-  $("#vnew").onclick = () => { S.vconv = null; vNote(""); renderVLog(); renderVLive(); };
+  $("#vnew").onclick = () => { S.vconv = null; $("#vlog")._follow = true; vNote(""); renderVLog(); renderVLive(); };
   $("#vopen").onclick = () => { const c = vconv(); if (!c) return; S.active = c.id; renderSide(); setMode("chat"); };
   $("#vlog").onclick = (e) => { const b = e.target.closest("[data-vplay]"); if (!b || S.vsess || S.vjob) return; const m = (vconv() || { msgs: [] }).msgs[+b.dataset.vplay]; if (m) { unlockSpeech(); speakAll(m.text); } };
+  const log = $("#vlog"); trackFollow(log);
+  if (window.ResizeObserver) new ResizeObserver(() => { if (SMALL.matches && following(log)) toEnd(log); }).observe(log); // the space for messages changes with the buttons, settings and rotation
   setVState(st); renderVLive(); renderVLog(); renderVSettings();
   const ox = $("#orbx"); // the orb leans gently toward the pointer (mouse only, off for reduced motion)
   if (matchMedia("(pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1914,7 +1998,7 @@ async function adminDeleteUser(id, email) {
 }
 
 const VIEWS = { chat: viewChat, image: viewImage, voice: viewVoice, admin: viewAdmin };
-function setMode(m) { if (S.rec && m !== "voice") S.rec.stop(); if (m !== "voice") stopSpeaking(); S.mode = m; renderModes(); clearDock(); VIEWS[m](); }
+function setMode(m) { const moved = m !== S.mode; if (S.rec && m !== "voice") S.rec.stop(); if (m !== "voice") stopSpeaking(); S.mode = m; renderModes(); clearDock(); VIEWS[m](); if (moved && SMALL.matches && !$("#msgs")) $("#stage").scrollTop = 0; } // phones: a new screen opens at its top, not where the last one was scrolled to
 function newChat() { S.active = null; if (!S.chatJob) S.busy = false; S.editing = null; renderSide(); setMode("chat"); closeNav(); }
 
 /* ===== accounts (Netlify Identity): chats, files and images saved to the account, on every device =====
@@ -2236,10 +2320,11 @@ document.body.insertAdjacentHTML("beforeend", '<div class="drop" aria-hidden="tr
 /* ===== boot ===== */
 $("#menu").innerHTML = ic("menu");
 $("#stage").addEventListener("scroll", syncJump, { passive: true });
+trackFollow($("#stage"));
 /* phones and tablets: keep the message bar above the on-screen keyboard. Android shrinks the page itself (see the viewport
    tag); iPhones don't, so there the page is sized to the part of the screen the keyboard leaves visible. */
 (() => {
-  const small = matchMedia("(max-width: 820px)"), st = $("#stage"), root = document.documentElement, vv = window.visualViewport;
+  const small = SMALL, st = $("#stage"), root = document.documentElement, vv = window.visualViewport;
   let stick = true, lastH = st.clientHeight; // whether the chat was showing its latest message before the screen changed size
   st.addEventListener("scroll", () => { if (st.clientHeight === lastH) stick = st.scrollHeight - st.scrollTop - st.clientHeight < 48; }, { passive: true }); // scrolls caused by the resize itself don't count
   if (window.ResizeObserver) new ResizeObserver(() => {
@@ -2251,10 +2336,10 @@ $("#stage").addEventListener("scroll", syncJump, { passive: true });
   }).observe(st);
   if (!vv) return;
   const fit = () => {
-    const kb = small.matches && innerHeight - vv.height > 120;
+    const zoomed = vv.scale > 1.02, kb = small.matches && innerHeight - vv.height * vv.scale > 120; // zooming in with two fingers also shrinks the visible part, but isn't a keyboard
     root.classList.toggle("kb", kb);
-    root.style.height = kb ? Math.round(vv.height) + "px" : "";
-    if (kb && (scrollY || vv.offsetTop)) scrollTo(0, 0);
+    root.style.height = kb ? Math.round(vv.height * vv.scale) + "px" : "";
+    if (kb && !zoomed && (scrollY || vv.offsetTop)) scrollTo(0, 0);
   };
   vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
   small.addEventListener && small.addEventListener("change", fit);
