@@ -6,6 +6,12 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 fill=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%226%22 y1=%226%22 x2=%2258%22 y2=%2258%22 gradientUnits=%22userSpaceOnUse%22%3E%3Cstop stop-color=%22%235b97ff%22/%3E%3Cstop offset=%221%22 stop-color=%22%239b5cf6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M39.5 39.5 54 54%22 stroke=%22url(%23g)%22 stroke-width=%229%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2226%22 cy=%2226%22 r=%2217%22 fill=%22%230c0f24%22/%3E%3Ccircle cx=%2226%22 cy=%2226%22 r=%2218.5%22 stroke=%22url(%23g)%22 stroke-width=%225.5%22/%3E%3Ctext x=%2226%22 y=%2232.5%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-family=%22Arial,sans-serif%22 font-weight=%22700%22 font-size=%2217%22%3EAI%3C/text%3E%3C/svg%3E">
 <meta name="claude:search" content="MAGNIFIED AI is a dark, minimal AI assistant with AI chat (with optional web search and sources), image generation and a voice assistant, plus conversation history. Created by Piyush Nayak.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MAGNIFIED AI">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;500;700&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#05060c;--panel:#0b0e1a;--panel2:#10142a;--line:#1f2440;--tx:#e8eaf6;--mu:#8a90b4;--blue:#4f8bff;--vio:#8b5cf6;--err:#ff7a8a;--ok:#5ee0b0;
@@ -95,9 +101,13 @@ dialog.authd{max-width:400px;padding:26px 24px 22px;position:fixed}
 .gi .imgdel{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:rgba(5,6,12,.7);color:#dfe3ff;opacity:0;transition:opacity .15s}
 .gi:hover .imgdel,.gi .imgdel:focus-visible{opacity:1}
 @media(hover:none){.gi .imgdel{opacity:1}}
-.adm{padding-top:22px;padding-bottom:40px}
+.wrap.adm{padding-top:22px}
+.adm{padding-bottom:40px}
 .adm .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .adm h2{font:700 24px var(--disp);margin:0}
+.adm .rf{flex:none;min-width:150px;padding:6px 14px;text-align:center;line-height:1.3}
+.adm .rf small{display:block;font-size:11.5px;color:var(--mu);font-variant-numeric:tabular-nums}
+.adm .rf[aria-disabled]{cursor:progress;border-color:#35407a}
 .adm .l{color:var(--mu);font-size:14px;margin:4px 0 18px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:22px}
 .tile{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(11,14,26,.75)}
@@ -132,6 +142,13 @@ dialog.authd{max-width:400px;padding:26px 24px 22px;position:fixed}
 .atbl td.rsn{white-space:normal;max-width:260px;color:var(--mu);font-size:12.5px}
 .about-btn{margin-top:8px;padding:9px 12px;border-radius:8px;color:var(--mu);text-align:left;font-size:13px}
 .about-btn:hover{color:var(--tx);background:var(--panel2)}
+.inst{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 12px;border-radius:8px;color:#b8bfe8;text-align:left;font-size:14px}
+.inst[hidden]{display:none}
+.inst:hover{color:var(--tx);background:var(--panel2)}
+.inst+.about-btn{margin-top:2px}
+.steps{margin:0 0 18px;padding-left:22px;line-height:1.55}
+.steps li{margin:0 0 8px}
+.steps svg{vertical-align:-3px;margin:0 2px}
 main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .top{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid rgba(31,36,64,.6)}
 .menu{display:none;padding:6px}
@@ -403,7 +420,7 @@ button,a,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:tra
 .authd .alt button{padding:6px 2px}
 .acct{padding:11px 10px}
 .amenu button{padding:12px 10px}
-.about-btn{padding:12px}
+.about-btn,.inst{padding:12px}
 .acts{gap:2px}
 .acts button{min-height:36px;padding:8px 12px;font-size:13px}
 .ch button{padding:7px 12px}
@@ -490,7 +507,7 @@ h1{font-size:26px;margin:10px 0 6px}
 .vrow .btn{flex:1 1 auto}
 .vo .tr{margin:12px 0 8px}
 .gate{margin-top:5vh;padding:24px 18px}
-.adm{padding-top:16px}
+.wrap.adm{padding-top:16px}
 .adm h2{font-size:22px}
 .adm .hd{flex-wrap:nowrap;align-items:center}
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -591,7 +608,7 @@ h1{font-size:24px;margin:0 0 2px}
   <p>Created by <strong>Piyush Nayak</strong>.</p>
   <p>In the AI Assistant you can chat with MAGNIFIED AI and attach images, PDFs and text or code files, turn on web search for up-to-date answers with sources, create images in four styles, and talk to the Voice Assistant, which listens and answers out loud.</p>
   <p style="color:var(--mu);font-size:13px">Without an account, conversations are saved in this browser only. Sign in with email, Google or GitHub to keep your chats, files and images on all your devices (up to 200 chats and 100 MB per person). Web search, image generation and the Voice Assistant need a free account; web search allows 20 searches and image generation 50 images per person each day.</p>
-  <p style="color:var(--mu);font-size:13px"><b style="color:var(--tx);font-weight:500">Privacy.</b> To answer you, messages and attached files are sent to Google Gemini, web searches to Tavily, and image descriptions and spoken “Natural voice” text to Cloudflare. With an account, your email, chats, files and images are stored by MAGNIFIED on Netlify so only you can see them. The site’s admin sees only totals (such as how many chats or how much storage an account uses), never what you wrote. “Delete all my data” in your account menu removes everything for good.</p>
+  <p style="color:var(--mu);font-size:13px"><b style="color:var(--tx);font-weight:500">Privacy.</b> To answer you, messages and attached files are sent to Google Gemini, web searches to Tavily, and image descriptions and spoken “Natural voice” text to Cloudflare. With an account, your email, chats, files and images are stored by MAGNIFIED on Netlify so only you can see them. The site’s admin sees only totals (such as how many chats or how much storage an account uses), never what you wrote. “Delete all my data” in your account menu removes everything for good; only daily totals that no longer point to you are kept.</p>
   <form method="dialog" style="text-align:right"><button class="btn pri">Close</button></form>
 </dialog>
 
@@ -774,6 +791,8 @@ const ICONS = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   down: '<path d="M12 5v14M5 12l7 7 7-7"/>',
+  install: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  share: '<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
 };
@@ -906,6 +925,7 @@ function renderSide() {
     ${S.convs.length || S.hq ? `<label class="hsearch">${ic("search", 16)}<input id="hq" type="search" placeholder="Search chats" aria-label="Search chats" autocomplete="off" value="${esc(S.hq || "")}"></label>` : ""}
     <div class="hist" id="hist" aria-label="Conversation history">${histHTML()}</div>
     ${acctHTML()}
+    <button class="inst" id="installb"${canInstall() ? "" : " hidden"}>${ic("install", 18)} Install app</button>
     <button class="about-btn" id="aboutb">About MAGNIFIED</button>`;
   const q = $("#hq");
   if (q) {
@@ -1944,24 +1964,31 @@ function viewVoice() {
 
 /* ===== admin page: totals only, never chat content (the server refuses anyone without the admin role) ===== */
 const fmtDate = (t) => (t ? new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—");
+const fmtTime = (t) => new Date(t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" });
 const fmtAgo = (t) => { if (!t) return "—"; const m = (Date.now() - t) / 60000; return m < 2 ? "just now" : m < 60 ? Math.round(m) + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
 const PROVIDER = { email: "Email", google: "Google", github: "GitHub" };
+let adminN = 0; // the latest request for admin data; answers to older ones are ignored
 async function viewAdmin() {
   const st = $("#stage");
   if (!A.user) { st.innerHTML = `<div class="wrap adm">${Note("Sign in with your admin account to open this page.", true)}</div>`; return; }
+  const n = ++adminN; S.adminBusy = true;
   if (!S.admin) st.innerHTML = '<div class="wrap adm"><div class="hload"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Loading admin data…</div></div>';
   else renderAdmin();
-  try { S.admin = await acct.req("GET", "/api/admin"); S.adminErr = ""; }
-  catch (e) { S.adminErr = e.message; }
+  let d = null, err = "";
+  try { d = await acct.req("GET", "/api/admin"); } catch (e) { err = e.message; }
+  if (n !== adminN) return;
+  S.adminBusy = false; S.adminErr = err;
+  if (d) { S.admin = d; S.adminAt = Date.now(); }
   if (S.mode === "admin") renderAdmin();
 }
 function renderAdmin() {
   const d = S.admin, q = (S.adminQ || "").trim().toLowerCase();
   if (!d) { $("#stage").innerHTML = `<div class="wrap adm">${Note(S.adminErr || "The admin data couldn’t be loaded.", true)}</div>`; return; }
   const t = d.totals, users = q ? d.users.filter((u) => (u.email + " " + u.name).toLowerCase().includes(q)) : d.users;
+  const f = document.activeElement, focus = f && (f.id === "adminq" || f.id === "adminr") ? f.id : "", caret = focus === "adminq" ? f.selectionStart : 0; // kept when the numbers are redrawn
   const tile = (n, label, warn) => `<div class="tile ${warn ? "warn" : ""}"><span>${label}</span><b>${n}</b></div>`;
   $("#stage").innerHTML = `<div class="wrap adm">
-    <div class="hd"><div><h2>Admin</h2></div><button class="btn" id="adminr">Refresh</button></div>
+    <div class="hd"><div><h2>Admin</h2></div><button class="btn rf" id="adminr"${S.adminBusy ? ' aria-disabled="true"' : ""}>${S.adminBusy ? "Refreshing…" : "Refresh"}<small>Updated ${fmtTime(S.adminAt)}</small></button></div>
     <p class="l">Totals for MAGNIFIED AI. Only counts are shown here, never what anyone wrote.</p>
     ${S.adminErr ? Note(S.adminErr, true) : ""}
     <div class="tiles">${tile(t.users, "Users")}${tile(t.newThisWeek, "New this week")}${tile(t.activeToday, "Active today")}${tile(t.chats, "Saved chats")}${tile(t.images, "Saved images")}${tile(mb(t.bytes), "Storage used")}${tile(t.nearLimit, "Near their limit", t.nearLimit > 0)}${tile(t.banned, "Banned", t.banned > 0)}</div>
@@ -1979,9 +2006,11 @@ function renderAdmin() {
       ${d.bans.length ? d.bans.map((b) => `<tr><td class="em">${esc(b.email || "(no email)")}${b.deleted ? '<span class="tag">account deleted</span>' : ""}</td><td class="rsn" data-l="Your note">${esc(b.reason || "—")}</td><td data-l="Banned">${fmtDate(b.at)}</td><td class="act"><button class="ok" data-uunban="${esc(b.id)}" data-uemail="${esc(b.email)}">Unban</button></td></tr>`).join("") : '<tr><td colspan="4"><small>No one is banned.</small></td></tr>'}
     </tbody></table></div>
     <p class="priv">A banned account is refused everywhere straight away (chat, voice, images, web search, saving and files), and if its email signs in again, it’s signed out straight away. Its saved data is kept, and Unban restores everything. Banned people can still use plain AI Chat as a guest, within the guest limits.</p>
-    <p class="priv">“Chats used” counts saved chats that changed that day. Images and web searches include visitors who aren’t signed in. Deleting a user removes their login and everything they saved, and can’t be undone. If they were banned, their email stays blocked.</p></div>`;
-  $("#adminr").onclick = () => viewAdmin();
-  const qi = $("#adminq"); qi.oninput = () => { S.adminQ = qi.value; const pos = qi.selectionStart; renderAdmin(); const n = $("#adminq"); n.focus(); n.setSelectionRange(pos, pos); };
+    <p class="priv">“Active today” and “Active users” count signed-in people who opened or used MAGNIFIED AI that day. “Chats used” counts saved chats that got new messages that day. Past days keep their numbers, even if chats or accounts are deleted later. Each day starts at midnight UTC. Images and web searches include visitors who aren’t signed in. Deleting a user removes their login and everything they saved, and can’t be undone. If they were banned, their email stays blocked.</p></div>`;
+  $("#adminr").onclick = () => { if (!S.adminBusy) viewAdmin(); };
+  const qi = $("#adminq"); qi.oninput = () => { S.adminQ = qi.value; renderAdmin(); };
+  if (focus) $("#" + focus).focus({ preventScroll: true });
+  if (focus === "adminq") qi.setSelectionRange(caret, caret);
 }
 async function adminBan(id, email) {
   const note = prompt(`Ban ${email || "this account"}?\n\nIt will be refused everywhere straight away, even if its email signs in again. Its data is kept, and you can unban it later.\n\nYour own note (optional, e.g. “spam, 200 sign-ups”):`, "");
@@ -2127,7 +2156,7 @@ function signedOut() {
   if (!A.user) return;
   A.user = null; A.synced = new Map(); A.moving = new Set(); A.usage = null; clearTimeout(A.timer);
   if (S.chatJob) stopChat();
-  S.convs = store.load(); S.active = null; S.vconv = null; S.imgs = []; S.editing = null; S.admin = null; S.web = false;
+  S.convs = store.load(); S.active = null; S.vconv = null; S.imgs = []; S.editing = null; S.admin = null; S.adminBusy = false; adminN++; S.web = false;
   if (S.mode === "admin") S.mode = "chat";
   renderSide(); renderModes(); clearDock(); VIEWS[S.mode]();
 }
@@ -2263,6 +2292,41 @@ async function bootAccounts() {
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshRemote(); });
 addEventListener("pagehide", () => { if (A.user && A.timer) syncNow(); });
 
+/* ===== install button =====
+   Chrome, Edge and other Chromium browsers hand the page their install box (beforeinstallprompt), which the button opens.
+   Everywhere else, iPhones included, a website can't open one, so the button shows the steps instead. */
+const APPMODE = matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay)");
+const INST = { ev: null, key: "magnified:installed", done: false };
+try { INST.done = localStorage.getItem(INST.key) === "1"; } catch (e) { /* storage may be unavailable */ }
+function canInstall() { return !APPMODE.matches && navigator.standalone !== true && !INST.done; } // hidden inside the app and once it's installed
+function syncInstall() { const b = $("#installb"); if (b) b.hidden = !canInstall(); }
+function setInstalled(on) { INST.done = on; try { on ? localStorage.setItem(INST.key, "1") : localStorage.removeItem(INST.key); } catch (e) { /* only remembered for this visit */ } syncInstall(); }
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); INST.ev = e; setInstalled(false); }); // only sent while the app isn't installed
+addEventListener("appinstalled", () => { INST.ev = null; setInstalled(true); if (!APPMODE.matches) toast("MAGNIFIED AI is installed. Open it from your home screen or apps.", true); });
+APPMODE.addEventListener && APPMODE.addEventListener("change", syncInstall);
+function installSteps() {
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+  if ((ios || android) && /FBAN|FBAV|Instagram|Snapchat|Line\/|; wv\)/.test(ua)) return [`Open this page in ${ios ? "Safari" : "Chrome"}. Apps such as Instagram can’t install it.`, "Tap “Install app” in the side menu again."];
+  if (ios) return [`Tap the Share button ${ic("share", 18)} in your browser. If you don’t see it, tap the ••• button first.`, "Scroll down and tap “Add to Home Screen”.", "Tap “Add”."];
+  if (android) return ["Open your browser’s menu (⋮ or ☰).", "Tap “Install app” or “Add to Home screen”."];
+  if (/Firefox\//.test(ua)) return ["Open this page in Chrome or Edge. Firefox may not be able to install it.", "Click “Install app” in the side menu again."];
+  if (/Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrom|Edg/.test(ua)) return ["In the menu bar, click File.", "Click “Add to Dock”, then “Add”."];
+  return ["Look for the install icon at the right end of the address bar and click it.", "If it isn’t there, open the browser’s ⋮ or ••• menu and look for “Install”. If you see “Open in app” instead, it’s already installed."];
+}
+async function installApp() {
+  const ev = INST.ev;
+  if (ev) {
+    INST.ev = null; // each one can be used only once; the browser sends another if it can be asked again
+    try { await ev.prompt(); return; } catch (e) { /* show the steps instead */ }
+  }
+  const d = $("#auth");
+  d.innerHTML = `<div><button type="button" class="x" data-aclose aria-label="Close">${ic("x", 18)}</button><h3 id="authh">Install MAGNIFIED AI</h3>
+    <p class="l">Get its own icon and open it like an app.</p>
+    <ol class="steps">${installSteps().map((s) => `<li>${s}</li>`).join("")}</ol>
+    <button class="btn pri wide" data-aclose>OK</button></div>`;
+  if (!d.open) d.showModal();
+}
+
 /* ===== events ===== */
 function closeNav() { $("#app").classList.remove("nav-open"); }
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#app").classList.contains("nav-open") && !document.querySelector("dialog[open]")) closeNav(); });
@@ -2287,6 +2351,7 @@ document.addEventListener("click", (e) => {
   else if (d.ren) { S.renaming = d.ren; renderSide(); }
   else if (t.id === "jump") jumpToLatest();
   else if (t.id === "newc") newChat();
+  else if (t.id === "installb") { closeNav(); installApp(); }
   else if (t.id === "aboutb") { closeNav(); $("#about").showModal(); }
   else if (t.id === "signin") { closeNav(); openAuth("signin"); }
   else if (t.id === "acctb") { const m = $("#amenu"); m.hidden = !m.hidden; t.setAttribute("aria-expanded", String(!m.hidden)); if (!m.hidden) refreshUsage(); }
@@ -2349,6 +2414,8 @@ trackFollow($("#stage"));
 })();
 renderSide(); renderModes(); viewChat();
 bootAccounts();
+/* installable app: the service worker only provides the offline screen (see sw.js) */
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => { /* the site works the same without it */ }));
 </script>
 </body>
 </html>

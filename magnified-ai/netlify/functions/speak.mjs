@@ -3,7 +3,7 @@
 // It shares Cloudflare's free daily allowance with image generation, so the page falls back to the device voice
 // when this fails. Pieces are short and each visitor is rate limited to keep that allowance for everyone.
 import { getDatabase } from "@netlify/database";
-import { currentUser, isBanned, suspended, signinRequired } from "../lib/account.mjs";
+import { currentUser, isBanned, suspended, signinRequired, track } from "../lib/account.mjs";
 const MODEL = "@cf/deepgram/aura-1";
 const SPEAKERS = ["asteria", "luna", "stella", "athena", "hera", "orion", "arcas", "perseus", "angus", "orpheus", "helios", "zeus"];
 const MAX_CHARS = 600;
@@ -38,6 +38,7 @@ export default async (req, context) => {
   if (!text) return json({ error: "Nothing to say." }, 400);
   if (text.length > MAX_CHARS) return json({ error: "That piece of text is too long to speak." }, 400);
   const speaker = SPEAKERS.includes(body.speaker) ? body.speaker : "asteria";
+  await track(context, getDatabase(), user.id);
 
   let r;
   try {

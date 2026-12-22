@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MAGNIFIED AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<!-- Shown by sw.js when there is no connection, so everything it needs is in this file. -->
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:grid;place-items:center;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) calc(24px + env(safe-area-inset-left,0px));
+background:radial-gradient(ellipse at 50% 120%,#0d1230,transparent 60%) #05060c;color:#e8eaf6;font:16px/1.55 "Instrument Sans",system-ui,sans-serif;text-align:center}
+main{max-width:360px}
+svg{width:92px;height:92px;opacity:.9}
+h1{font:700 24px/1.25 Sora,system-ui,sans-serif;margin:20px 0 8px}
+p{margin:0 0 24px;color:#a3a9c9}
+button{min-height:46px;padding:0 26px;border:0;border-radius:12px;background:linear-gradient(90deg,#2f6bea,#7546e8);color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+button[disabled]{opacity:.65;cursor:default}
+#s{min-height:1.55em;margin:14px 0 0;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 64 64" fill="none" role="img" aria-label="MAGNIFIED AI logo"><defs>
+    <linearGradient id="g" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#5b97ff"/><stop offset=".55" stop-color="#7b6cf8"/><stop offset="1" stop-color="#9b5cf6"/></linearGradient>
+    <radialGradient id="h" cx="22" cy="18" r="26" gradientUnits="userSpaceOnUse"><stop stop-color="#2a3170"/><stop offset="1" stop-color="#0c0f24"/></radialGradient></defs>
+    <path d="M39.5 39.5 54 54" stroke="url(#g)" stroke-width="8.5" stroke-linecap="round"/>
+    <circle cx="26" cy="26" r="18.5" fill="url(#h)" stroke="url(#g)" stroke-width="5"/>
+    <path d="M14.5 19.5a13 13 0 0 1 9-7.6" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="26" y="32.2" text-anchor="middle" fill="#fff" style="font:700 16.5px Sora,system-ui,sans-serif;letter-spacing:.5px">AI</text></svg>
+  <h1>You’re offline</h1>
+  <p>MAGNIFIED AI needs the internet to answer. It will open again by itself when you’re back online.</p>
+  <button id="r" type="button">Try again</button>
+  <p id="s" role="status"></p>
+</main>
+<script>
+const b = document.getElementById("r"), s = document.getElementById("s");
+/* checks first, so a failed try says so instead of just flashing the page */
+async function retry() {
+  if (b.disabled) return;
+  b.disabled = true; s.textContent = "Checking your connection…";
+  try { await fetch("/manifest.webmanifest", { cache: "no-store" }); location.reload(); }
+  catch (e) { b.disabled = false; s.textContent = "Still offline. Check your Wi-Fi or mobile data."; }
+}
+b.addEventListener("click", retry);
+addEventListener("online", retry);
+</script>
+</body>
+</html>
