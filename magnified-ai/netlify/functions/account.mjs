@@ -49,6 +49,8 @@ export default async (req, context) => {
       if (req.method === "DELETE") { // "Delete all my data"
         const files = await db.sql`DELETE FROM files WHERE owner = ${owner} RETURNING id, has_thumb`;
         await db.sql`DELETE FROM conversations WHERE owner = ${owner}`;
+        await db.sql`DELETE FROM anime_list WHERE owner = ${owner}`;
+        await db.sql`DELETE FROM anime_progress WHERE owner = ${owner}`;
         await forgetActivity(db, owner, true);
         await removeFiles(owner, files);
         return json({ ok: true });

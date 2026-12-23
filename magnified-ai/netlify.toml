@@ -1,2 +1,8 @@
 [build]
   publish = "."
+
+# Entertainment is one page with its own addresses, such as /entertainment/anime/spyxfamily
+[[redirects]]
+  from = "/entertainment/*"
+  to = "/entertainment/index.html"
+  status = 200
