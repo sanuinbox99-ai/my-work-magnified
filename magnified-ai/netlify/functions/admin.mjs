@@ -46,6 +46,8 @@ export default async (req) => {
       if (id === me.id) return json({ error: "You can’t delete your own admin account here." }, 400);
       const files = await db.sql`DELETE FROM files WHERE owner = ${id} RETURNING id, has_thumb`;
       await db.sql`DELETE FROM conversations WHERE owner = ${id}`;
+      await db.sql`DELETE FROM anime_list WHERE owner = ${id}`;
+      await db.sql`DELETE FROM anime_progress WHERE owner = ${id}`;
       await forgetActivity(db, id);
       await removeFiles(id, files);
       await admin.deleteUser(id); // a ban (if any) is kept, so that email is still refused everywhere if it signs up again
