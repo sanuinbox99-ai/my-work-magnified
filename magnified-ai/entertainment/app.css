@@ -186,3 +186,15 @@ a:is([href*="/pokemon-indigo"],[href*="/pokemon-adventures"],[href*="/pokemon-th
 .exit{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px 0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);font-size:14px;font-weight:600;white-space:nowrap;transition:box-shadow .25s ease,border-color .15s}.exit svg{width:18px;height:18px}
 .exit:hover{border-color:#5566b8;box-shadow:0 0 16px rgba(110,96,255,.4)}.gated .logo{margin-right:auto}
 @media(max-width:1180px){.exit{display:none}}
+
+/* phones: the page is never wider than the screen. The top bar shrinks to fit, also with the phone's larger text sizes.
+   Both html and body need "clip": with "hidden" on one of them the top bar would stop sticking. */
+@media(max-width:760px){html,body{overflow-x:clip}.tabs{min-width:0;overflow:hidden}.logo,.who{flex:none}.dock{grid-template-columns:repeat(4,minmax(0,1fr))}.dock a{white-space:nowrap}
+/* a long word in a title breaks instead of stretching the banner past the screen */
+.hero{grid-template-columns:minmax(0,1fr)}.pitch h1{overflow-wrap:anywhere}}
+@media(max-width:430px){.tabs small{display:none}}
+/* the Netlify badge sits in the bottom right corner (211 x 64): on phones the buttons go above it, on touch tablets beside it.
+   Without a badge the bar stays in its normal place. PCs are not affected. */
+@media(max-width:600px){body:has(#nl-badge-frame) .dock{padding-bottom:max(64px,calc(6px + env(safe-area-inset-bottom,0px)))}
+body:has(#nl-badge-frame) .foot{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}body:has(#nl-badge-frame) #toasts{bottom:calc(142px + env(safe-area-inset-bottom,0px))}}
+@media(min-width:601px) and (max-width:1180px) and (pointer:coarse){body:has(#nl-badge-frame) .dock{padding-right:215px}}
