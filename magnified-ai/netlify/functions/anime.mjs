@@ -45,7 +45,7 @@ async function catalogue(db, req, context) {
         ORDER BY show_id, published::date DESC, (lang = 'hi-dub') DESC, published DESC) x ORDER BY published DESC LIMIT 30`
   ]);
   return (changed ? json : cached)({
-    status: "ready", updating: changed || undefined, country: c, picks: PICKS.map((p) => ({ id: p.id, t: p.title, g: p.tags, w: whereFor(p, c), x: block(p.id) })), updated: new Date(sync.finished_at).getTime(), langs: LANGS,
+    status: "ready", updating: changed || undefined, country: c, picks: PICKS.map((p) => ({ id: p.id, t: p.title, g: p.tags, w: whereFor(p, c), x: block(p.id), m: p.more || undefined })), updated: new Date(sync.finished_at).getTime(), langs: LANGS,
     shows: shows.map((s) => ({ id: s.id, x: block(s.id), t: s.title, z: s.title_zh || undefined, g: s.tags, f: s.featured ?? undefined, s: s.story || undefined, l: s.langs, e: s.eps, n: s.seasons, u: s.fulls || undefined, v: Number(s.views), d: new Date(s.latest).getTime(), r: s.trend, a: s.art })),
     fresh: fresh.map((x) => ({ id: x.show_id, v: x.id, s: x.season, e: num(x.episode), l: x.lang, d: new Date(x.published).getTime() }))
   });

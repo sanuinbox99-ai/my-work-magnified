@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Games | MAGNIFIED Entertainment</title>
+<meta name="description" content="Play hundreds of free games in your browser: racing, fighting, cricket, football, ludo, chess, puzzles and more. No download, just a free account.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060c">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://static.playgama.com">
+<link rel="preconnect" href="https://img.cdn.famobi.com">
+<link rel="preload" href="/api/famobi" as="fetch" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;500;700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/entertainment/app.css">
+<link rel="stylesheet" href="/entertainment/games/games.css">
+</head>
+<body class="gm">
+<a class="skip" href="#view">Skip to content</a>
+<header class="bar" id="bar"></header>
+<main id="view" class="floor" tabindex="-1"></main>
+<dialog class="menu" id="menu" aria-label="Games menu"><nav class="cats" id="cats" aria-label="Game categories"></nav></dialog>
+<dialog class="spin" id="spin" aria-labelledby="spinh"></dialog>
+<footer class="foot">
+  <p>Games are made and hosted by their own publishers and may show their own ads.</p>
+  <p><a href="https://playgama.com" target="_blank" rel="noopener">Playgama</a> <a href="https://www.onlinegames.io" target="_blank" rel="noopener">OnlineGames.io</a> <a href="https://gamemonetize.com" target="_blank" rel="noopener">GameMonetize</a> <a href="https://famobi.com" target="_blank" rel="noopener">Famobi</a></p>
+  <p>MAGNIFIED Entertainment · Created by Piyush Nayak</p>
+</footer>
+<nav class="dock" id="dock" aria-label="Main"></nav>
+<div id="toasts" aria-live="polite"></div>
+<noscript><p style="padding:40px;text-align:center">This page needs JavaScript to show the games.</p></noscript>
+<script type="module" src="/entertainment/games/games.js"></script>
+</body>
+</html>

@@ -41,14 +41,46 @@ const LIST = [
   ["haikyu", "Haikyu!!", 20464, "Sports,School", { hs: "1271498279", nf: "80090673", cr: "haikyu" }],
   ["spyxfamily", "SPY×FAMILY", 140960, "Action,Comedy", { mx: "spy-family/season-1/spy-family-ep-1-online-f4c7456c6ea47d89fe6e7018c1170748", hs: "1971076957", nf: "81511410", cr: "series/G4PH0WXVJ/spy-x-family" }]
 ];
-const link = { mx: (x) => MX + x, hs: (x) => HS + x, nf: (x) => NF + x, cr: (x) => CR + x };
-export const PICKS = LIST.map(([id, title, al, tags, w]) => ({ id, title, al, tags: tags.split(","), where: Object.fromEntries(Object.entries(w).map(([k, x]) => [k, link[k](x)])) }));
+// Famous anime no official YouTube channel offers in full. They get their own row, and open on the sites that have them.
+// Links found on 24 December 2026 (JustWatch India and AniList). sl: its page on SonyLIV
+const MORE = [
+  ["dragon-ball", "Dragon Ball", 223, "Action,Adventure", { cr: "dragon-ball" }],
+  ["dragon-ball-z", "Dragon Ball Z", 813, "Action,Adventure", { nf: "80150793", cr: "dragon-ball-z" }],
+  ["dragon-ball-super", "Dragon Ball Super", 21175, "Action,Adventure", { sl: "shows/dragon-ball-super-1790006924/dragon-ball-super-1090528678", cr: "dragon-ball-super" }],
+  ["dragon-ball-daima", "Dragon Ball DAIMA", 170083, "Action,Adventure", { nf: "81943491", cr: "series/GG5H5XQ35/dragon-ball-daima" }],
+  ["dragon-ball-super-super-hero", "Dragon Ball Super: SUPER HERO", 133898, "Movies,Action", { sl: "movies/dragon-ball-super-super-hero-1090528305", cr: "series/GMTE00199304/dragon-ball-super-super-hero" }],
+  ["dragon-ball-super-beerus", "Dragon Ball Super: Beerus", 206814, "Action,Adventure", { nf: "83189604", cr: "series/GT00389311/dragon-ball-super-beerus" }],
+  ["naruto", "Naruto", 20, "Action,Adventure", { sl: "shows/naruto-1790007112/enter-naruto-uzumaki-1090508131", nf: "70205012", cr: "naruto" }],
+  ["naruto-shippuden", "Naruto: Shippuden", 1735, "Action,Adventure", { sl: "shows/naruto-shippuden-1790007107/sasoris-real-face-1090508427", nf: "80000603", cr: "naruto-shippuden" }],
+  ["one-piece", "ONE PIECE", 21, "Action,Adventure", { sl: "shows/one-piece-1790007664/setting-sail-the-dawn-of-the-adventure-to-the-new-world-1090526193", cr: "one-piece" }],
+  ["death-note", "Death Note", 1535, "Mystery,Horror", { nf: "70204970" }],
+  ["solo-leveling", "Solo Leveling", 151807, "Action,Fantasy", { cr: "solo-leveling" }],
+  ["black-clover", "Black Clover", 97940, "Action,Fantasy", { sl: "shows/black-clover-1790007033/never-again-1090509519", nf: "80238012", cr: "series/GRE50KV36/black-clover" }],
+  ["vinland-saga", "Vinland Saga", 101348, "Action,Adventure", { sl: "shows/vinland-saga-1790007224/somewhere-not-here-1090520194", nf: "81249833", cr: "series/GEXH3WKK0/vinland-saga" }],
+  ["tokyo-ghoul", "Tokyo Ghoul", 20605, "Action,Horror", { nf: "80023687" }],
+  ["fire-force", "Fire Force", 105310, "Action,Fantasy", { sl: "shows/fire-force-1790007501/birth-1090512761", cr: "fire-force" }],
+  ["sakamoto-days", "SAKAMOTO DAYS", 177709, "Action,Comedy", { nf: "81663325" }],
+  ["yu-yu-hakusho", "Yu Yu Hakusho", 392, "Action,Adventure", { nf: "81005375" }],
+  ["oshi-no-ko", "OSHI NO KO", 150672, "Mystery,Music", { nf: "81684733", cr: "series/GT00366791/oshi-no-ko" }],
+  ["the-apothecary-diaries", "The Apothecary Diaries", 161645, "Mystery,Romance", { sl: "shows/the-apothecary-diaries-1790007388/mirror-1090530863", nf: "81712068", cr: "series/G3KHEVDJ7/the-apothecary-diaries" }],
+  ["the-rising-of-the-shield-hero", "The Rising of the Shield Hero", 99263, "Isekai,Fantasy", { cr: "the-rising-of-the-shield-hero" }],
+  ["kaguya-sama-love-is-war", "Kaguya-sama: Love is War", 101921, "Romance,Comedy", { sl: "shows/kaguya-sama-love-is-war-1790007658/ai-hayasaka-wants-to-stave-them-off-the-student-council-has-not-achieved-nirvana-kaguya-wants-to-get-married-kaguya-wants-to-celebrate-1090525606", cr: "kaguya-sama-love-is-war" }],
+  ["a-silent-voice", "A Silent Voice", 20954, "Movies,Romance", { sl: "movies/a-silent-voice-1090528282" }],
+  ["neon-genesis-evangelion", "Neon Genesis Evangelion", 30, "Action,Sci-Fi", { nf: "81033445" }],
+  ["parasyte-the-maxim", "Parasyte -the maxim-", 20623, "Horror,Sci-Fi", { nf: "80191008" }],
+  ["noragami", "Noragami", 20447, "Action,Fantasy", { sl: "shows/noragami-1790007342/a-housecat-a-stray-god-and-a-tail-1090522212", cr: "series/G6WEV3WM6/noragami" }],
+  ["bocchi-the-rock", "BOCCHI THE ROCK!", 130003, "Music,Comedy", { sl: "shows/bocchi-the-rock-1790006922/lonely-rolling-bocchi-1090511777", cr: "series/GXJHM3P19" }],
+  ["kurokos-basketball", "Kuroko's Basketball", 11771, "Sports,School", { sl: "shows/kurokos-basketball-1790007051/i-am-kuroko-1090514591", nf: "80063153", cr: "kurokos-basketball" }],
+  ["cowboy-bebop", "Cowboy Bebop", 1, "Action,Sci-Fi", { nf: "80001305" }]
+];
+const link = { mx: (x) => MX + x, hs: (x) => HS + x, nf: (x) => NF + x, cr: (x) => CR + x, sl: (x) => "https://www.sonyliv.com/" + x };
+export const PICKS = [...LIST, ...MORE].map(([id, title, al, tags, w], i) => ({ id, more: i >= LIST.length, title, al, tags: tags.split(","), where: Object.fromEntries(Object.entries(w).map(([k, x]) => [k, link[k](x)])) }));
 export const PICK = new Map(PICKS.map((p) => [p.id, p]));
 // AniList has one page for several Pokémon series. These use their own season's poster from TVmaze (CC BY-SA, credited in the footer).
 const TV = "https://static.tvmaze.com/uploads/images/original_untouched/";
 const OWN = { "pokemon-adventures-in-the-orange-islands": "27/68365.jpg", "pokemon-the-johto-journeys": "27/68366.jpg", "pokemon-diamond-and-pearl-battle-dimension": "27/68375.jpg", "pokemon-master-journeys": "418/1045272.jpg", "pokemon-ultimate-journeys": "418/1045273.jpg" };
-// MX Player and JioHotstar only work in India. An unknown country keeps them, so nobody in India misses out.
-export const whereFor = (p, country) => Object.fromEntries(Object.entries(p.where).filter(([k]) => !country || country === "IN" || (k !== "mx" && k !== "hs")));
+// MX Player, JioHotstar and SonyLIV only work in India. An unknown country keeps them, so nobody in India misses out.
+export const whereFor = (p, country) => Object.fromEntries(Object.entries(p.where).filter(([k]) => !country || country === "IN" || !["mx", "hs", "sl"].includes(k)));
 
 async function anilist(query, variables) {
   const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(6000) });

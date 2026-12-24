@@ -1,6 +1,19 @@
 [build]
   publish = "."
 
+# The site's own code and lists aren't pages. The Games list is in there, and it needs an account.
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Games is its own page, with addresses such as /entertainment/games/play/moto-x3m. It has to come before the rule below.
+[[redirects]]
+  from = "/entertainment/games/*"
+  to = "/entertainment/games/index.html"
+  status = 200
+
 # Entertainment is one page with its own addresses, such as /entertainment/anime/spyxfamily
 [[redirects]]
   from = "/entertainment/*"
