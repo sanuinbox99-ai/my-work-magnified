@@ -1,6 +1,8 @@
 // Sorts the official channels' YouTube videos into shows, seasons and episodes using their titles.
 // Pure functions only (no network or database), so the rules can be checked against real titles on their own.
 
+import { gundam, beyblade, vanguard, itsAnime, kodansha } from "./anime-titles.mjs";
+
 export const CHANNELS = {
   UCYYhAzgWuxPauRXdPpLAX3Q: { name: "Muse India", handle: "@MuseIndiaChannel", rank: 1 },
   UCA9nLwuoOjfMJMNt6fG5Rlw: { name: "Muse Hindi Dub", handle: "@Muse_HindiDub", rank: 0 },
@@ -12,10 +14,16 @@ export const CHANNELS = {
   UCm1hOHNgH6x8MF22676CmZA: { name: "Pokémon Asia (Hindi)", handle: "@pokemonasiahindiofficial", rank: 1, only: "hi-dub" },
   UCHXCmuvYb1evPqKaaDs0GBQ: { name: "Pokémon Asia (Tamil)", handle: "@pokemonasiatamilofficial", rank: 1, only: "ta-dub" },
   "UC_jZH5w5iZDk3lWhrHigMZw": { name: "Pokémon Asia (Telugu)", handle: "@pokemonteluguofficial", rank: 1, only: "te-dub" },
-  UC6KQ63vWTffadkKgyy85_ng: { name: "Pokémon Asia (Bengali)", handle: "@pokemonasiabengaliofficial", rank: 1, only: "bn-dub" }
+  UC6KQ63vWTffadkKgyy85_ng: { name: "Pokémon Asia (Bengali)", handle: "@pokemonasiabengaliofficial", rank: 1, only: "bn-dub" },
+  // The makers' own channels. Their titles follow their own patterns, so each has its own reader in anime-titles.mjs.
+  "UCejtUitnpnf8Be-v5NuDSLw": { name: "Gundam Channel", handle: "@GundamInfo", rank: 5, read: gundam },
+  UCktgoAFaL39_rYfiMZiD9jw: { name: "Beyblade English", handle: "@beybladeofficial", rank: 5, read: beyblade },
+  UCyaL8QllDEAYiqpFz0tBWog: { name: "Cardfight!! Vanguard", handle: "@cardfightvanguard", rank: 5, read: vanguard },
+  UCsj_CYajUSQ2ca8bYCMan9g: { name: "It's Anime", handle: "@itsanimejp", rank: 5, read: itsAnime },
+  "UCsOtSH0C-hdkaFFDKAxb-jw": { name: "Anime Manga Official (Kodansha)", handle: "@animemangaofficial", rank: 5, read: kodansha }
 };
 // Raise this when the channels or the rules below change: the site then updates its list by itself after a deploy.
-export const RULES = "2";
+export const RULES = "3";
 // Language codes: what you hear for a dub, what you read for a sub.
 export const LANGS = {
   "hi-dub": "Hindi Dub", "ta-dub": "Tamil Dub", "te-dub": "Telugu Dub", "bn-dub": "Bengali Dub", "en-dub": "English Dub",
@@ -203,6 +211,11 @@ const KNOWN = new Map(Object.entries({
   "That Time I Got Reincarnated as a Slime": "Isekai,Fantasy", "Mushoku Tensei: Jobless Reincarnation": "Isekai,Fantasy", "Re:ZERO -Starting Life in Another World": "Isekai,Mystery", "Sword Art Online": "Sci-Fi,Fantasy", "Frieren: Beyond Journey's End": "Fantasy,Adventure",
   "Dragon Quest: The Adventure of Dai": "Fantasy,Adventure", "I PARRY EVERYTHING": "Fantasy,Action", "My Unique Skill Makes Me OP Even at Level 1": "Isekai,Comedy", "Skeleton Knight in Another World": "Isekai,Fantasy", "BLUE LOCK": "Sports,Action", "Haikyu!!": "Sports,School", "SPY×FAMILY": "Action,Comedy",
   "JUJUTSU KAISEN": "Action,Horror", "OVERLORD": "Isekai,Fantasy", "Dr. STONE": "Sci-Fi,Adventure",
+  "AKIRA": "Action,Sci-Fi", "The Fable": "Action,Comedy", "TOUGEN ANKI": "Action,Fantasy", "KILL BLUE": "Action,Comedy", "YOUR FORMA": "Sci-Fi,Mystery", "UNDER NINJA": "Action,Comedy", "Attack on Titan: Guren no Yumiya": "Action,Horror", "Attack on Titan: Jiyuu no Tsubasa": "Action,Horror", "Attack on Titan: The Roar of Awakening": "Action,Horror",
+  "Fairy Tail the Movie: Dragon Cry": "Fantasy,Adventure", "There's No Freaking Way I'll Be Your Lover! Unless...": "Romance,Comedy", "My Deer Friend Nokotan": "Comedy,School", "Ichijyoma Mankitsu Gurashi!": "Comedy,Slice of Life", "TASOKARE HOTEL": "Mystery", "KAWAGOE BOYS SING -Now or Never-": "Music,Comedy", "Hell Teacher: Jigoku Sensei Nube": "Horror,School",
+  "You Can't Be in a Rom-Com with Your Childhood Friends!": "Romance,Comedy", "I'm Giving the Disgraced Noble Lady I Rescued a Crash Course in Naughtiness": "Romance,Comedy", "500000000 years button": "Sci-Fi,Comedy", "Gag Manga Biyori": "Comedy", "Umamusume: Cinderella Gray": "Sports", "Mushi-Shi": "Mystery,Fantasy", "Yakitate!! JAPAN": "Comedy,Slice of Life",
+  ...Object.fromEntries(["Mobile Suit Gundam SEED", "Mobile Suit Gundam SEED DESTINY", "After War Gundam X", "Mobile Suit Gundam Unicorn RE:0096", "Mobile Suit Gundam: The Witch from Mercury"].map((t) => [t, "Action,Sci-Fi"])),
+  ...Object.fromEntries(["", " V-Force", " G-Revolution", " X", " Burst", " Burst Evolution", " Burst Turbo", " Burst Rise", " Burst Surge", " Burst QuadDrive", " Metal Fusion", " Metal Masters"].map((t) => ["Beyblade" + t, "Action,Sports"])),
   ...Object.fromEntries(["Pokémon: Indigo League", "Pokémon: Adventures in the Orange Islands", "Pokémon: The Johto Journeys", "Pokémon: Diamond and Pearl", "Pokémon: Diamond and Pearl: Battle Dimension", "Pokémon the Series: XY", "Pokémon the Series: XYZ", "Pokémon Journeys", "Pokémon Master Journeys", "Pokémon Ultimate Journeys", "Pokémon Horizons", "Pokémon: The Arceus Chronicles"].map((t) => [t, "Adventure,Fantasy"]))
 }).map(([t, g]) => [showKey(t), g.split(",")]));
 // The owner's own list, in order: shown first where the channels have them.
@@ -225,7 +238,7 @@ export function buildCatalogue(videos, playlistTitles = [], overrides = new Map(
     if (o && o.action === "hide") { skipped.hidden = (skipped.hidden || 0) + 1; continue; }
     if (v.live && v.live !== "none") { skipped.live = (skipped.live || 0) + 1; continue; }
     if (o && o.action === "place") { items.push({ v, p: { name: o.show, extra: "", season: o.season ?? null, ep: o.episode ?? null, abs: null, epEnd: null, part: null, lang: o.lang || "en-sub", kind: o.episode == null ? "special" : "episode", epTitle: "" } }); continue; }
-    const only = CHANNELS[v.channel]?.only, p = only ? parsePokemon(v.title, v.secs, only) : parseTitle(v.title, { secs: v.secs, channel: v.channel });
+    const { only, read } = CHANNELS[v.channel] || {}, p = read ? read(v.title, v.secs) : only ? parsePokemon(v.title, v.secs, only) : parseTitle(v.title, { secs: v.secs, channel: v.channel });
     if (p.skip) { skipped[p.skip] = (skipped[p.skip] || 0) + 1; continue; }
     if (p.unclear) { review.push(v); continue; }
     items.push({ v, p });
@@ -244,6 +257,7 @@ export function buildCatalogue(videos, playlistTitles = [], overrides = new Map(
   // 2. "Show: Subtitle" with season 2 or later, and "Show 2", belong to "Show" when that exists by itself
   const have = new Set(items.map((i) => i.key));
   for (const it of items) {
+    if (it.p.own) continue; // a film or series its own channel names in full keeps its own card
     const cut = /^(.{3,}?)\s*(?::\s|\s-|\s~|\s?\()\s*\S/.exec(it.title), k = cut && showKey(cut[1]);
     if (k && have.has(k) && (it.p.season > 1 || it.p.kind === "special" || cut[0].includes("("))) { it.extraName = it.title.slice(cut[1].length).replace(/^[\s:~(-]+/, "").replace(/\)\s*$/, ""); it.title = cut[1]; it.key = k; continue; }
     const d = /^(.{4,}?)\s*([2-9])$/.exec(it.title);
@@ -253,7 +267,11 @@ export function buildCatalogue(videos, playlistTitles = [], overrides = new Map(
   for (const it of items) { if (!shows.has(it.key)) shows.set(it.key, []); shows.get(it.key).push(it); }
 
   const out = [];
-  for (const [key, list] of shows) {
+  for (const [key, all] of shows) {
+    // these channels publish some episodes twice, by themselves and two or three in one video: the single ones are enough
+    const at = ({ v, p }, e) => [v.channel, p.lang, p.season ?? 1, e].join(), single = new Map(); // of two uploads of one episode, the newer counts
+    for (const i of all) if (i.p.own && i.p.kind === "episode" && !i.p.epEnd) { const k = at(i, i.p.ep), was = single.get(k); if (!was || was.v.published < i.v.published) single.set(k, i); }
+    const list = all.filter((i) => !i.p.own || i.p.kind !== "episode" || (i.p.epEnd ? !Array.from({ length: i.p.epEnd - i.p.ep + 1 }, (_, n) => i.p.ep + n).every((e) => single.has(at(i, e))) : single.get(at(i, i.p.ep)) === i));
     // 3. running numbers ("Episode 50") become season numbers when another video of the show gives both
     const pairs = new Map(); for (const { p } of list) if (p.kind === "episode" && p.abs && p.season) pairs.set(p.abs, [p.season, p.ep]);
     for (const { p } of list) if (p.kind === "episode" && p.season === null && pairs.has(p.ep)) { const [s, e] = pairs.get(p.ep); p.abs = p.ep; p.season = s; p.ep = e; }
@@ -266,7 +284,7 @@ export function buildCatalogue(videos, playlistTitles = [], overrides = new Map(
     const title = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
     const zh = (list.find((i) => i.zh) || {}).zh || "";
     const story = list.map((i) => storyOf(i.v.description)).filter(Boolean).sort((a, b) => b.length - a.length)[0] || "";
-    out.push({ key, title, zh: zh && zh !== title ? zh : "", story, tags: tagsOf(key, title, story), featured: FEATURED.indexOf(key),
+    out.push({ key, title, zh: zh && zh !== title ? zh : "", story, tags: [...(list.every(({ p }) => p.own && p.kind === "special") ? ["Movies"] : []), ...tagsOf(key, title, story)], featured: FEATURED.indexOf(key),
       videos: list.map(({ v, p, extraName }) => ({ id: v.id, channel: v.channel, season: p.season, ep: p.ep, abs: p.abs, epEnd: p.epEnd, part: p.part, lang: p.lang, kind: p.kind,
         label: p.epTitle || (p.kind !== "episode" ? tidy([extraName, p.extra].filter(Boolean).join(" ")) || v.title : extraName || ""), secs: v.secs, published: v.published, views: v.views, allowed: v.allowed, blocked: v.blocked, embeddable: v.embeddable })) });
   }

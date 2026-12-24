@@ -88,13 +88,13 @@ function applyArt() {
 function noPoster(e, s) { if (e.className === "back") e.src = thumb(s.a, !!s.u); else e.outerHTML = e.closest(".lens") ? img(s.a, !!s.u, true) : framed(s); }
 document.addEventListener("error", (e) => { const t = e.target, s = t.dataset?.pa && byId.get(t.dataset.pa); if (s?.a && !t.dataset.failed) { t.dataset.failed = 1; noPoster(t, s); } }, true);
 // the other places to watch, each opening on its own site
-const SRC = { mx: ["MX Player", "Free with ads"], hs: ["JioHotstar", "May need a plan"], cr: ["Crunchyroll", "Subscription"], nf: ["Netflix", "Subscription"], pv: ["Prime Video", "Subscription"] };
+const SRC = { mx: ["MX Player", "Free with ads"], hs: ["JioHotstar", "May need a plan"], sl: ["SonyLIV", "May need a plan"], cr: ["Crunchyroll", "Subscription"], nf: ["Netflix", "Subscription"], pv: ["Prime Video", "Subscription"] };
 const places = (w) => Object.keys(SRC).filter((k) => w?.[k]);
 const placeNames = (w) => places(w).slice(0, 2).map((k) => SRC[k][0]).join(", ");
 const url = (id) => `${ROOT}/anime/${id}`;
 const watchUrl = (id, item, lang) => `${url(id)}/watch${item ? `?i=${encodeURIComponent(item)}${lang ? "&l=" + lang : ""}` : ""}`;
 const badges = (l) => { const has = (x) => l.some((y) => y.endsWith(x)), h = l.includes("hi-dub"); return (h ? '<span class="tg dub">Hindi</span>' : "") + (has("sub") ? '<span class="tg">SUB</span>' : "") + (has("dub") ? '<span class="tg">DUB</span>' : ""); };
-const count = (s) => (s.out ? "On " + placeNames(s.w) : s.e ? `${s.e} episode${s.e > 1 ? "s" : ""}` : "Films and specials");
+const count = (s) => (s.out ? "On " + placeNames(s.w) : (s.g || []).includes("Movies") ? "Full movie" : s.e ? `${s.e} episode${s.e > 1 ? "s" : ""}` : s.u ? "Full season videos" : "Films and specials");
 const also = (l) => { const n = Object.entries({ "ta-dub": "Tamil", "te-dub": "Telugu", "bn-dub": "Bengali" }).filter(([k]) => l.includes(k)).map(([, v]) => v); return n.length ? `<span>${l.includes("hi-dub") ? "Also in " : "In "}${n.join(", ").replace(/, (\w+)$/, " and $1")}</span>` : ""; };
 const card = (s) => `<a class="card tall" href="${url(s.id)}"><div class="pic">${poster(s.id)}</div><h3>${esc(s.t)}</h3><p><b data-score="${s.id}"></b><span>${count(s)}</span></p>${s.out ? "" : `<div class="bd">${badges(s.l)}</div>`}</a>`;
 const tall = (s) => `<a class="card tall" href="${url(s.id)}"><div class="pic">${poster(s.id)}</div><h3>${esc(s.t)}</h3><p><b data-score="${s.id}"></b><span>${s.out || zhOnly(s) ? (places(s.w).length ? "On " + placeNames(s.w) : "Chinese subtitles") : "Watch here"}</span></p></a>`;
@@ -110,7 +110,7 @@ function bar() {
   const at = location.pathname.replace(/\/$/, ""), q = new URLSearchParams(location.search).get("q") || "";
   const L = [[ROOT, "home", "Home"], [ROOT + "/browse", "search", "Browse"], [ROOT + "/list", "list", "My List"]];
   $("#bar").innerHTML = `<a class="exit" href="/" aria-label="Back to MAGNIFIED AI" title="Back to MAGNIFIED AI">${ic("exit")}Back to AI</a><a class="logo" href="${ROOT}" aria-label="MAGNIFIED Entertainment home">${LOGO}<span>MAGNIFIED<small>Entertainment</small></span></a>
-    <div class="tabs"><a class="on" href="${ROOT}">Anime</a><span>Movies <small>Soon</small></span><span>Games <small>Soon</small></span></div>
+    <div class="tabs"><a class="on" href="${ROOT}">Anime</a><a href="${ROOT}/games">Games</a></div>
     <nav class="links">${L.slice(1).map(([h, , n]) => `<a href="${h}" class="${at === h ? "on" : ""}">${n}</a>`).join("")}</nav>
     <form class="find" role="search">${ic("search")}<input name="q" type="search" placeholder="Search anime" aria-label="Search anime" value="${esc(q)}"></form>
     <a class="who" href="${me ? "/" : "/#signin"}">${me ? `<i>${esc((me.name || "?")[0].toUpperCase())}</i>` : "Sign in"}</a>`;
@@ -118,6 +118,8 @@ function bar() {
 }
 
 /* ===== pages ===== */
+// The home page's "Just added" row, in order. Change it when new shows arrive.
+const ADDED = ["mobile-suit-gundam-seed", "beyblade-x", "tougen-anki", "beyblade", "the-fable", "mobile-suit-gundam-seed-destiny", "beyblade-burst", "kill-blue", "cardfight-vanguard", "beyblade-v-force", "my-deer-friend-nokotan", "after-war-gundam-x", "mobile-suit-gundam-unicorn-re-0096", "beyblade-g-revolution", "under-ninja", "theres-no-freaking-way-ill-be-your-lover-unless", "cardfight-vanguard-overdress", "the-demon-sword-master-of-excalibur-academy", "your-forma", "tasokare-hotel"];
 function home() {
   const main = C.shows.filter((s) => !s.out && !zhOnly(s));
   // Pokémon has far more views than the rest, so a row takes two of its series at most; Browse and search have them all
@@ -132,7 +134,10 @@ function home() {
       <div class="acts"><a class="btn pri" href="${watchUrl(s.id)}">${ic("play")}Watch Now</a><a class="btn" href="${url(s.id)}">Details</a></div></div></div>`).join("")}
       <div class="dots">${H.map((s, i) => `<button data-slide="${i}" class="${i ? "" : "on"}" aria-label="Show ${esc(s.t)}"><i></i></button>`).join("")}</div></section>`
     + row("Continue watching", going.map((p) => { const s = byId.get(p.show), m = /^(\d+)-([\d.]+)$/.exec(p.item); return `<div class="cont"><button class="off" data-forget="${s.id}" aria-label="Remove ${esc(s.t)}">${ic("x")}</button><a class="card" href="${watchUrl(s.id, p.item, p.lang)}"><div class="pic">${m ? img(s.a, !!s.u) : img(p.item)}<div class="prog"><i style="width:${p.duration ? Math.min(100, (p.position / p.duration) * 100) : 0}%"></i></div></div><h3>${esc(s.t)}</h3><p>${m ? epName(+m[1], +m[2]) : "Full video"}</p></a></div>`; }).join(""))
-    + row("MAGNIFIED’s top picks", C.picks.map((p) => byId.get(p.id)).filter(Boolean).map(tall).join(""))
+    + row("MAGNIFIED’s top picks", C.picks.filter((p) => !p.m).map((p) => byId.get(p.id)).filter(Boolean).map(tall).join(""))
+    + row("Just added", ADDED.map((id) => byId.get(id)).filter((s) => s && !s.out && !zhOnly(s)).map(card).join(""))
+    + row("Full movies", main.filter((s) => (s.g || []).includes("Movies")).sort((a, b) => b.v - a.v).map(card).join(""), `${ROOT}/browse?tag=Movies`)
+    + row("Dragon Ball, Naruto and more on other sites", C.picks.filter((p) => p.m).map((p) => byId.get(p.id)).filter(Boolean).map(tall).join(""))
     + row("Newest episodes", C.fresh.filter((x) => byId.has(x.id)).map((x) => `<a class="card" href="${watchUrl(x.id, x.e == null ? x.v : x.s + "-" + x.e, x.l)}"><div class="pic">${img(x.v)}</div><h3>${esc(byId.get(x.id).t)}</h3><p>${epName(x.s, x.e)}</p><div class="bd"><span class="tg ${x.l === "hi-dub" ? "dub" : ""}">${esc(C.langs[x.l])}</span></div></a>`).join(""))
     + row("Trending", top((a, b) => b.r - a.r).slice(0, 10).map((s, i) => `<div class="rank"><b aria-hidden="true">${i + 1}</b>${card(s)}</div>`).join(""))
     + row("Hindi Dub", hindi.map(card).join(""), ROOT + "/browse?lang=hi-dub")
@@ -428,7 +433,7 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) document.addEventL
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[href]");
   if (a?.getAttribute("href").startsWith("/#sign")) { try { sessionStorage.setItem("magnified:back", JSON.stringify({ to: location.pathname + location.search, at: Date.now() })); } catch { /* opens Entertainment's home afterwards */ } return; } // the sign-in page comes back here
-  if (a && a.origin === location.origin && a.pathname.startsWith(ROOT) && !a.hash && !a.target && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); limit = 48; if (C) go(a.pathname + a.search); return; }
+  if (a && a.origin === location.origin && a.pathname.startsWith(ROOT) && !a.pathname.startsWith(ROOT + "/games") && !a.hash && !a.target && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); limit = 48; if (C) go(a.pathname + a.search); return; }
   const t = e.target.closest("button"); if (!t) return; const d = t.dataset;
   if (d.move) { const r = t.closest(".row").querySelector(".rail"); r.scrollBy({ left: +d.move * r.clientWidth * 0.85, behavior: "smooth" }); }
   else if (d.pl) control(d.pl, t);

@@ -1,5 +1,5 @@
 // The daily update of the anime catalogue: who may start it, and the update itself (YouTube Data API -> Netlify Database).
-// One full update costs about 1,450 of the 10,000 free YouTube units per day.
+// One full update costs about 1,900 of the 10,000 free YouTube units per day.
 import { createHash } from "node:crypto";
 import { CHANNELS, RULES, buildCatalogue, seconds } from "./anime-parse.mjs";
 

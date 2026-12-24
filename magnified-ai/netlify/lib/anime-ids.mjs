@@ -1,4 +1,4 @@
-// Each show's AniList id, matched by name with the anime-offline-database (July 2026) and checked by hand on 23 December 2026.
+// Each show's AniList id, matched by name with the anime-offline-database (July 2026) and checked by hand on 23 and 24 December 2026.
 // 0 = AniList has no page for it. Every block of 50 is one request to AniList, so keep blocks at 50 or fewer and add new shows
 // to the last one. The owner's own list and the most watched shows come first, so a visit usually needs only a few blocks.
 const BLOCKS = `
@@ -712,6 +712,100 @@ anime-46e0881d 136512
 darling-in-the-franxx-cee53d08 99423
 bang-dream-episode-of-roselia-i-74401a6f 117763
 anime-68381bf9 108355
+
+mobile-suit-gundam-seed 93
+beyblade-x 165159
+tougen-anki 177474
+beyblade 288
+the-fable 166910
+mobile-suit-gundam-seed-destiny 94
+beyblade-burst 21236
+kill-blue 198113
+cardfight-vanguard 9539
+beyblade-v-force 1669
+my-deer-friend-nokotan 175977
+after-war-gundam-x 92
+mobile-suit-gundam-unicorn-re-0096 21658
+beyblade-g-revolution 1668
+under-ninja 138788
+theres-no-freaking-way-ill-be-your-lover-unless 184591
+cardfight-vanguard-overdress 121962
+the-demon-sword-master-of-excalibur-academy 140501
+your-forma 167142
+tasokare-hotel 178495
+akira 47
+attack-on-titan-guren-no-yumiya 20691
+attack-on-titan-jiyuu-no-tsubasa 20692
+attack-on-titan-the-roar-of-awakening 100465
+fairy-tail-the-movie-dragon-cry 21191
+beyblade-burst-turbo 101115
+beyblade-burst-evolution 98289
+beyblade-burst-surge 116786
+beyblade-burst-quaddrive 130253
+cardfight-vanguard-g 20921
+cardfight-vanguard-2018 101594
+cardfight-vanguard-divinez 164204
+cardfight-vanguard-will-dress 139212
+ichijyoma-mankitsu-gurashi 195734
+the-vexations-of-a-shut-in-vampire-princess 159808
+my-daughter-left-the-nest-and-returned-an-s-rank-adventurer 156184
+kawagoe-boys-sing-now-or-never 162209
+im-giving-the-disgraced-noble-lady-i-rescued-a-crash-course-in-naughti 154214
+gag-manga-biyori 1196
+b-project-passion-love-call 126316
+hell-teacher-jigoku-sensei-nube 179678
+500000000-years-button 150909
+you-cant-be-in-a-rom-com-with-your-childhood-friends 189565
+
+dragon-ball 223
+dragon-ball-z 813
+dragon-ball-super 21175
+dragon-ball-daima 170083
+dragon-ball-super-super-hero 133898
+dragon-ball-super-beerus 206814
+naruto 20
+naruto-shippuden 1735
+one-piece 21
+death-note 1535
+solo-leveling 151807
+black-clover 97940
+vinland-saga 101348
+tokyo-ghoul 20605
+fire-force 105310
+sakamoto-days 177709
+yu-yu-hakusho 392
+oshi-no-ko 150672
+the-apothecary-diaries 161645
+the-rising-of-the-shield-hero 99263
+kaguya-sama-love-is-war 101921
+a-silent-voice 20954
+neon-genesis-evangelion 30
+parasyte-the-maxim 20623
+noragami 20447
+bocchi-the-rock 130003
+kurokos-basketball 11771
+cowboy-bebop 1
+
+yakitate-japan 28
+umamusume-cinderella-gray 180516
+true-cooking-master-boy 107666
+tono-to-issho 8961
+pon-no-michi 165314
+my-stepmother-and-stepsisters-arent-wicked 196356
+mushi-shi 457
+miru-paths-to-my-future 166373
+lagrange-the-flower-of-rin-ne 11227
+kunon-the-sorcerer-can-see 186333
+kochikame 3545
+hyakusho-kizoku-the-farmers-days 185694
+high-school-kimengumi 714
+high-school-kimengumi-2026 200556
+gto 245
+fairy-tail-the-movie-phoenix-priestess 12049
+cardcaptor-sakura-the-sealed-card 372
+boogiepop-phantom 369
+beyblade-metal-masters 8410
+beyblade-metal-fusion 5962
 `;
 export const GROUPS = BLOCKS.trim().split(/\n\n+/).map((b) => b.split("\n").map((l) => { const [id, al] = l.trim().split(" "); return [id, Number(al)]; }));
 // show id → { al, group }
